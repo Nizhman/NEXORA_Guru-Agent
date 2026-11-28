@@ -232,7 +232,7 @@ export default function DashboardPage() {
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-indigo-400 transition-colors" />
               </div>
-              <h4 className="text-sm font-bold text-white">AI PPT Prompt Generator</h4>
+              <h4 className="text-sm font-bold text-white">Buat Presentasi</h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                 Unggah dokumen RPS/modul atau ketik materi untuk menyusun prompt presentasi siap pakai di NotebookLM.
               </p>
@@ -248,7 +248,7 @@ export default function DashboardPage() {
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-purple-400 transition-colors" />
               </div>
-              <h4 className="text-sm font-bold text-white">AI Quiz Generator</h4>
+              <h4 className="text-sm font-bold text-white">Generator Quiz </h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                 Buat soal pilihan ganda lengkap dengan kunci jawaban, pembahasan, serta ekspor ke Word, PDF, atau Google Forms.
               </p>
@@ -264,7 +264,7 @@ export default function DashboardPage() {
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors" />
               </div>
-              <h4 className="text-sm font-bold text-white">AI Grading Assistant</h4>
+              <h4 className="text-sm font-bold text-white">Asisten Penilaian</h4>
               <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                 Evaluasi jawaban esai mahasiswa secara objektif berdasarkan rubrik penilaian yang Anda tentukan.
               </p>

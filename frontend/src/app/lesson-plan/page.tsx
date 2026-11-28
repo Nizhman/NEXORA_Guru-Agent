@@ -190,7 +190,7 @@ Pastikan alur materi dimulai dari:
       </div>
 
       <div className="relative">
-        <Header title="AI PPT Prompt Generator" />
+        <Header title="Buat Presentasi" />
 
         <div className="p-6 space-y-6 max-w-[1440px] mx-auto">
           {/* BARIS STATUS KONFIGURASI AI */}

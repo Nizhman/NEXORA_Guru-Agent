@@ -133,7 +133,7 @@ export default function GradingAssistantPage() {
       </div>
 
       <div className="relative">
-        <Header title="AI Grading Assistant" />
+        <Header title="Asisten Penilaian" />
 
         <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1400px] mx-auto">
           {/* BARIS STATUS KONFIGURASI AI */}

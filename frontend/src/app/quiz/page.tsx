@@ -205,7 +205,7 @@ export default function QuizGeneratorPage() {
       </div>
 
       <div className="relative">
-        <Header title="AI Quiz Generator" />
+        <Header title="Generator Kuis" />
 
         <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1400px] mx-auto">
           {/* PANEL KONTROL & FORM INPUT */}
