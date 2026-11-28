@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
+from googleapiclient.errors import HttpError
 
 from app.services.classroom_service import (
     create_classroom_coursework,
@@ -13,6 +15,8 @@ from app.services.classroom_service import (
 )
 
 router = APIRouter(prefix="/api/classroom", tags=["Google Classroom"])
+
+WIB = ZoneInfo("Asia/Jakarta")
 
 
 def _extract_bearer_token(authorization: Optional[str]) -> str:
@@ -30,7 +34,69 @@ def _extract_bearer_token(authorization: Optional[str]) -> str:
     return token
 
 
+def _parse_scheduled_time_utc(scheduled_at: Optional[str]) -> Optional[str]:
+    """Mengonversi waktu jadwal (WIB jika naive, atau ISO dengan offset/Z) ke UTC ISO 8601 (Z)."""
+    if not scheduled_at or not scheduled_at.strip():
+        return None
+
+    normalized = scheduled_at.strip().replace("Z", "+00:00")
+    try:
+        dt_val = datetime.fromisoformat(normalized)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Format scheduled_at tidak valid: {scheduled_at}",
+        ) from exc
+
+    # Jika berasal dari <input type="datetime-local"> tanpa timezone, anggap sebagai WIB (UTC+7)
+    if dt_val.tzinfo is None:
+        dt_val = dt_val.replace(tzinfo=WIB)
+
+    return dt_val.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _parse_deadline(deadline: Optional[str]) -> tuple[Optional[dict], Optional[dict]]:
+    """Mem-parse deadline format YYYY-MM-DDTHH:MM menjadi due_date dan due_time."""
+    if not deadline or not deadline.strip():
+        return None, None
+
+    raw = deadline.strip()
+    if "T" not in raw:
+        raise HTTPException(
+            status_code=400,
+            detail="Format deadline tidak valid. Gunakan format YYYY-MM-DDTHH:MM.",
+        )
+
+    try:
+        date_part, time_part = raw.split("T", 1)
+        year, month, day = map(int, date_part.split("-")[:3])
+        time_chunks = time_part.split(":")
+        hours = int(time_chunks[0])
+        minutes = int(time_chunks[1])
+
+        # Validasi objek datetime agar tanggal/jam mustahil langsung ketahuan
+        datetime(year, month, day, hours, minutes)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Nilai deadline tidak valid: {raw}",
+        ) from exc
+
+    return (
+        {"year": year, "month": month, "day": day},
+        {"hours": hours, "minutes": minutes},
+    )
+
+
 def _raise_classroom_http_error(exc: Exception, action_label: str) -> None:
+    if isinstance(exc, HttpError):
+        status_code = getattr(getattr(exc, "resp", None), "status", None)
+        if status_code in (401, 403):
+            raise HTTPException(
+                status_code=401,
+                detail=f"Sesi atau izin Google Classroom tidak valid/kedaluwarsa ({exc}). Silakan login ulang.",
+            )
+
     error_msg = str(exc)
     auth_markers = (
         "invalid_grant",
@@ -38,14 +104,13 @@ def _raise_classroom_http_error(exc: Exception, action_label: str) -> None:
         "UNAUTHENTICATED",
         "PERMISSION_DENIED",
         "invalid_credentials",
-        "401",
-        "403",
     )
     if any(marker.lower() in error_msg.lower() for marker in auth_markers):
         raise HTTPException(
             status_code=401,
             detail=f"Sesi atau izin Google Classroom tidak valid/kedaluwarsa ({error_msg}). Silakan login ulang.",
         )
+
     raise HTTPException(
         status_code=400,
         detail=f"{action_label}: {error_msg}",
@@ -112,6 +177,9 @@ async def post_assignment(
             detail="Parameter course_id dan title wajib diisi.",
         )
 
+    due_date, due_time = _parse_deadline(deadline)
+    iso_scheduled_time = _parse_scheduled_time_utc(scheduled_at)
+
     try:
         service = get_classroom_service(token)
 
@@ -124,30 +192,6 @@ async def post_assignment(
                 filename=file.filename,
                 mime_type=file.content_type or "application/octet-stream",
             )
-
-        due_date = None
-        due_time = None
-        if deadline:
-            if "T" not in deadline:
-                raise HTTPException(
-                    status_code=400,
-                    detail="Format deadline tidak valid. Gunakan format YYYY-MM-DDTHH:MM.",
-                )
-            date_part, time_part = deadline.split("T", 1)
-            year, month, day = map(int, date_part.split("-")[:3])
-            time_chunks = time_part.split(":")
-            hours = int(time_chunks[0])
-            minutes = int(time_chunks[1])
-
-            due_date = {"year": year, "month": month, "day": day}
-            due_time = {"hours": hours, "minutes": minutes}
-
-        iso_scheduled_time = None
-        if scheduled_at:
-            dt_local = datetime.fromisoformat(scheduled_at)
-            if dt_local.tzinfo is None:
-                dt_local = dt_local.astimezone()
-            iso_scheduled_time = dt_local.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
         res = create_classroom_coursework(
             service=service,
