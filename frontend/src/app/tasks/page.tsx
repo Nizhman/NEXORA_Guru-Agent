@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, type ComponentProps } from "react";
 import Header from "../../components/Header";
-import TaskStats from "@/components/tasks/TaskStats";
+import TaskStats from "../../components/tasks/TaskStats";
 import TaskCard from "@/components/tasks/TaskCard";
 import CreateTaskModal from "../../components/tasks/CreateTaskModal";
 import UnsubmittedModal from "../../components/tasks/UnsubmittedModal";
@@ -108,8 +108,7 @@ export default function TasksPage() {
       if (
         coursesRes.status === 400 ||
         courseworkRes.status === 400 ||
-        coursesRes.status === 401 ||
-        courseworkRes.status === 401
+        coursesRes.status === 401
       ) {
         localStorage.removeItem("google_access_token");
         setIsConnectedToClassroom(false);
@@ -136,7 +135,9 @@ export default function TasksPage() {
       }
     } catch (error) {
       console.error("Gagal sinkronisasi data dari Classroom:", error);
-      setSyncError("Tidak dapat terhubung ke server backend. Periksa koneksi jaringan atau status server.");
+      setSyncError(
+        "Tidak dapat terhubung ke server backend. Periksa koneksi jaringan atau status server."
+      );
     } finally {
       setIsLoadingTasks(false);
     }
@@ -228,6 +229,24 @@ export default function TasksPage() {
     return matchesCourse && matchesSearch;
   });
 
+  // Hitung statistik real-time dari tugas Classroom yang tersinkronisasi
+  const statsSourceTasks = isConnectedToClassroom ? tasks : [];
+
+  const activeTasksCount = statsSourceTasks.filter(
+    (t) => t.status === "Aktif"
+  ).length;
+
+  const needsGradingCount = statsSourceTasks.reduce((acc, t) => {
+    const submitted = Number(t.submittedCount ?? 0);
+    const graded = Number(t.gradedCount ?? 0);
+    return acc + Math.max(0, submitted - graded);
+  }, 0);
+
+  const gradedTasksCount = statsSourceTasks.reduce(
+    (acc, t) => acc + Number(t.gradedCount ?? 0),
+    0
+  );
+
   return (
     <div className="min-h-screen bg-[#0b0d17] text-slate-100 pb-12 font-sans">
       <Header title="Manajemen Tugas" />
@@ -290,7 +309,9 @@ export default function TasksPage() {
               disabled={isLoadingTasks}
               className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 rounded-lg text-emerald-300 transition-all"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingTasks ? "animate-spin" : ""}`} />
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${isLoadingTasks ? "animate-spin" : ""}`}
+              />
               <span>Sinkronkan</span>
             </button>
           </div>
@@ -312,7 +333,12 @@ export default function TasksPage() {
           </div>
         )}
 
-        <TaskStats />
+        <TaskStats
+          totalActiveTasks={activeTasksCount}
+          needsGradingCount={needsGradingCount}
+          gradedCount={gradedTasksCount}
+          isLoading={isLoadingTasks}
+        />
 
         {/* Action Bar: Pencarian, Filter Kelas, & Tombol Buat Tugas */}
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
@@ -339,10 +365,13 @@ export default function TasksPage() {
               >
                 <option value="ALL">Semua Kelas ({tasks.length})</option>
                 {courses.map((course) => {
-                  const countInCourse = tasks.filter((t) => t.courseId === course.id).length;
+                  const countInCourse = tasks.filter(
+                    (t) => t.courseId === course.id
+                  ).length;
                   return (
                     <option key={course.id} value={course.id}>
-                      {course.name} {course.section ? `(${course.section})` : ""} — {countInCourse} Tugas
+                      {course.name} {course.section ? `(${course.section})` : ""} —{" "}
+                      {countInCourse} Tugas
                     </option>
                   );
                 })}
