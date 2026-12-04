@@ -111,19 +111,19 @@ export default function DashboardPage() {
     totalExpected > 0 ? Math.round((totalSubmissions / totalExpected) * 100) : 0;
 
   return (
-    <div className="min-h-screen bg-[#0b0d17] text-slate-100 pb-12">
+    <div className="min-h-screen overflow-x-hidden bg-[#0b0d17] text-slate-100 pb-10 sm:pb-12">
       <Header title="Dashboard Utama" />
 
-      <main className="px-6 mt-6 max-w-7xl mx-auto space-y-6">
+      <main className="px-4 sm:px-6 mt-4 sm:mt-6 max-w-7xl mx-auto space-y-5 sm:space-y-6">
         {/* BANNER SAMBUTAN & STATUS INTEGRASI */}
-        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-950/90 via-[#131526] to-purple-950/80 border border-indigo-500/20 p-6 shadow-xl">
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-indigo-950/90 via-[#131526] to-purple-950/80 border border-indigo-500/20 p-4 sm:p-6 shadow-xl">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 min-w-0">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-[11px] font-semibold text-indigo-300">
-                <Sparkles className="w-3.5 h-3.5" />
+                <Sparkles className="w-3.5 h-3.5 shrink-0" />
                 <span>NEXORA Workspace</span>
               </div>
-              <h2 className="text-xl md:text-2xl font-bold text-white">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-white">
                 Selamat Datang, Pak Nizar
               </h2>
               <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
@@ -131,18 +131,18 @@ export default function DashboardPage() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 w-full md:w-auto shrink-0">
               {isConnected ? (
-                <div className="px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4" />
+                <div className="px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>Classroom Terhubung</span>
                 </div>
               ) : (
                 <Link
                   href="/tasks"
-                  className="px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-2 transition-all"
+                  className="w-full sm:w-auto justify-center px-3.5 sm:px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-2 transition-all"
                 >
-                  <AlertCircle className="w-4 h-4" />
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>Hubungkan Google Classroom</span>
                 </Link>
               )}
@@ -150,9 +150,9 @@ export default function DashboardPage() {
               <button
                 onClick={() => loadDashboardData(localStorage.getItem("google_access_token"))}
                 disabled={isLoading}
-                className="px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-all"
+                className="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition-all"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? "animate-spin" : ""}`} />
+                <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isLoading ? "animate-spin" : ""}`} />
                 <span>Refresh</span>
               </button>
             </div>
@@ -160,52 +160,52 @@ export default function DashboardPage() {
         </div>
 
         {/* 4 KARTU METRIK RINGKASAN */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
-            <div className="flex items-center justify-between mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-lg">
+            <div className="flex items-center justify-between mb-2.5 sm:mb-3">
               <span className="text-xs font-medium text-slate-400">Kelas Mengajar</span>
               <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400">
                 <BookOpen className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-white">{courses.length}</p>
+            <p className="text-xl sm:text-2xl font-bold text-white">{courses.length}</p>
             <p className="text-[11px] text-slate-500 mt-1">Kelas aktif di Google Classroom</p>
           </div>
 
-          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-lg">
+            <div className="flex items-center justify-between mb-2.5 sm:mb-3">
               <span className="text-xs font-medium text-slate-400">Tugas Aktif</span>
               <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
                 <CheckSquare className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-white">{activeTasksCount}</p>
+            <p className="text-xl sm:text-2xl font-bold text-white">{activeTasksCount}</p>
             <p className="text-[11px] text-slate-500 mt-1">
               {scheduledDraftsCount} draft terjadwal menunggu rilis
             </p>
           </div>
 
-          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-lg">
+            <div className="flex items-center justify-between mb-2.5 sm:mb-3">
               <span className="text-xs font-medium text-slate-400">Rasio Pengumpulan</span>
               <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400">
                 <Users className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-2xl font-bold text-white">{submissionRate}%</p>
+            <p className="text-xl sm:text-2xl font-bold text-white">{submissionRate}%</p>
             <p className="text-[11px] text-slate-500 mt-1">
               {totalSubmissions} dari {totalExpected} pengumpulan tugas
             </p>
           </div>
 
-          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-5 shadow-lg">
-            <div className="flex items-center justify-between mb-3">
+          <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-5 shadow-lg">
+            <div className="flex items-center justify-between mb-2.5 sm:mb-3">
               <span className="text-xs font-medium text-slate-400">Integrasi Google API</span>
               <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400">
                 <Settings className="w-4 h-4" />
               </div>
             </div>
-            <p className="text-lg font-bold text-white">
+            <p className="text-base sm:text-lg font-bold text-white">
               {isConfigReady ? "Terkonfigurasi" : "Perlu Setup"}
             </p>
             <Link
@@ -221,10 +221,10 @@ export default function DashboardPage() {
         {/* AKSES CEPAT FITUR AI & AUTOMATION */}
         <div>
           <h3 className="text-sm font-bold text-white mb-3">Akses Cepat Asisten AI</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
             <Link
               href="/lesson-plan"
-              className="group bg-[#0f111a] hover:bg-[#141724] border border-slate-800/80 hover:border-indigo-500/40 rounded-2xl p-5 transition-all shadow-lg"
+              className="group bg-[#0f111a] hover:bg-[#141724] border border-slate-800/80 hover:border-indigo-500/40 rounded-2xl p-4 sm:p-5 transition-all shadow-lg"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
@@ -240,7 +240,7 @@ export default function DashboardPage() {
 
             <Link
               href="/quiz"
-              className="group bg-[#0f111a] hover:bg-[#141724] border border-slate-800/80 hover:border-purple-500/40 rounded-2xl p-5 transition-all shadow-lg"
+              className="group bg-[#0f111a] hover:bg-[#141724] border border-slate-800/80 hover:border-purple-500/40 rounded-2xl p-4 sm:p-5 transition-all shadow-lg"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400">
@@ -256,7 +256,7 @@ export default function DashboardPage() {
 
             <Link
               href="/grading"
-              className="group bg-[#0f111a] hover:bg-[#141724] border border-slate-800/80 hover:border-emerald-500/40 rounded-2xl p-5 transition-all shadow-lg"
+              className="group bg-[#0f111a] hover:bg-[#141724] border border-slate-800/80 hover:border-emerald-500/40 rounded-2xl p-4 sm:p-5 transition-all shadow-lg"
             >
               <div className="flex items-center justify-between mb-3">
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
@@ -273,9 +273,9 @@ export default function DashboardPage() {
         </div>
 
         {/* DAFTAR TUGAS TERBARU DARI GOOGLE CLASSROOM */}
-        <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-6 shadow-xl">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
-            <div>
+        <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-6 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-4">
+            <div className="min-w-0">
               <h3 className="text-sm font-bold text-white">Pantauan Tugas Google Classroom</h3>
               <p className="text-xs text-slate-400">
                 Ringkasan status pengumpulan tugas terbaru dari kelas Anda
@@ -283,7 +283,7 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/tasks"
-              className="px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition-all"
+              className="w-full sm:w-auto justify-center shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-semibold flex items-center gap-1.5 transition-all"
             >
               <span>Kelola Semua Tugas</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export default function DashboardPage() {
 
           {isLoading ? (
             <div className="flex items-center justify-center py-12 text-slate-400 gap-2.5">
-              <Loader2 className="w-5 h-5 animate-spin text-indigo-400" />
+              <Loader2 className="w-5 h-5 animate-spin text-indigo-400 shrink-0" />
               <span className="text-xs">Menyinkronkan data dari Google Classroom...</span>
             </div>
           ) : tasks.length === 0 ? (
@@ -313,10 +313,10 @@ export default function DashboardPage() {
                     key={task.id}
                     className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                   >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+                          className={`px-2 py-0.5 rounded-md text-[10px] font-semibold shrink-0 ${
                             task.status === "Draft Terjadwal"
                               ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
                               : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
@@ -324,19 +324,19 @@ export default function DashboardPage() {
                         >
                           {task.status}
                         </span>
-                        <span className="text-xs font-medium text-indigo-400">
+                        <span className="text-xs font-medium text-indigo-400 break-words">
                           {task.className}
                         </span>
                       </div>
-                      <p className="text-sm font-semibold text-white">{task.title}</p>
+                      <p className="text-sm font-semibold text-white break-words">{task.title}</p>
                     </div>
 
-                    <div className="flex items-center gap-5 text-xs">
-                      <div className="flex items-center gap-1.5 text-slate-400">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span>{task.deadline}</span>
+                    <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-5 text-xs pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-800/50">
+                      <div className="flex items-center gap-1.5 text-slate-400 min-w-0">
+                        <Clock className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{task.deadline}</span>
                       </div>
-                      <div className="text-right min-w-[90px]">
+                      <div className="text-right shrink-0 sm:min-w-[90px]">
                         <p className="font-bold text-white">
                           {task.submittedCount}/{task.totalStudents}
                         </p>
