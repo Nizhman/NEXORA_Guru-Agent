@@ -27,20 +27,22 @@ interface GoogleConfig {
   GOOGLE_REDIRECT_URI: string;
 }
 
+type ConfiguredStatus = Partial<Record<keyof GoogleConfig, boolean>>;
+
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-const DEFAULT_CONFIG: GoogleConfig = {
+const EMPTY_CONFIG: GoogleConfig = {
   GEMINI_API_KEY: "",
   GEMINI_MODEL: "gemini-3.5-flash",
   GOOGLE_APPS_SCRIPT_URL: "",
-  GOOGLE_SERVICE_ACCOUNT_FILE: "credentials/google_service_account.json",
+  GOOGLE_SERVICE_ACCOUNT_FILE: "",
   GOOGLE_DRIVE_FOLDER_ID: "",
   GOOGLE_SHEET_TEMPLATE_ID: "",
   GOOGLE_CLIENT_ID: "",
   GOOGLE_CLIENT_SECRET: "",
-  GOOGLE_REDIRECT_URI: `${API_BASE_URL}/api/auth/google/callback`,
+  GOOGLE_REDIRECT_URI: "",
 };
 
 const AVAILABLE_MODELS = [
@@ -51,7 +53,8 @@ const AVAILABLE_MODELS = [
 ];
 
 export default function SettingsPage() {
-  const [config, setConfig] = useState<GoogleConfig>(DEFAULT_CONFIG);
+  const [config, setConfig] = useState<GoogleConfig>(EMPTY_CONFIG);
+  const [configuredStatus, setConfiguredStatus] = useState<ConfiguredStatus>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
@@ -66,12 +69,20 @@ export default function SettingsPage() {
         const res = await fetch(`${API_BASE_URL}/api/settings/google`);
         if (res.ok) {
           const data = await res.json();
-          setConfig((prev) => ({
-            ...prev,
-            ...data,
-            GOOGLE_REDIRECT_URI:
-              data.GOOGLE_REDIRECT_URI || `${API_BASE_URL}/api/auth/google/callback`,
-          }));
+
+          // Simpan status keberadaan tiap field tanpa menampilkan isinya ke form
+          const status: ConfiguredStatus = {};
+          (Object.keys(EMPTY_CONFIG) as (keyof GoogleConfig)[]).forEach((key) => {
+            status[key] = Boolean(data[key] && String(data[key]).trim() !== "");
+          });
+          setConfiguredStatus(status);
+
+          // Pastikan form tetap kosong (kecuali pilihan model default)
+          setConfig({
+            ...EMPTY_CONFIG,
+            GEMINI_MODEL: data.GEMINI_MODEL || "gemini-3.5-flash",
+          });
+
           if (
             data.GEMINI_MODEL &&
             !AVAILABLE_MODELS.some((m) => m.value === data.GEMINI_MODEL)
@@ -80,7 +91,7 @@ export default function SettingsPage() {
           }
         }
       } catch {
-        setErrorMessage("Gagal memuat konfigurasi dari server backend.");
+        setErrorMessage("Gagal memuat status konfigurasi dari server backend.");
       } finally {
         setIsLoading(false);
       }
@@ -101,10 +112,19 @@ export default function SettingsPage() {
     setErrorMessage(null);
 
     try {
+      // Hanya kirim field yang diisi agar field kosong tidak menimpa nilai lama di backend
+      const payload: Partial<GoogleConfig> = {};
+      (Object.keys(config) as (keyof GoogleConfig)[]).forEach((key) => {
+        const val = config[key].trim();
+        if (val !== "") {
+          payload[key] = val;
+        }
+      });
+
       const res = await fetch(`${API_BASE_URL}/api/settings/google`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(config),
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json().catch(() => ({}));
@@ -112,12 +132,41 @@ export default function SettingsPage() {
         throw new Error(data.detail || "Gagal menyimpan pengaturan.");
       }
 
+      // Perbarui badge status dan kosongkan kembali semua kolom input sensitif/isian
+      setConfiguredStatus((prev) => {
+        const updated = { ...prev };
+        (Object.keys(payload) as (keyof GoogleConfig)[]).forEach((key) => {
+          updated[key] = true;
+        });
+        return updated;
+      });
+
+      setConfig((prev) => ({
+        ...EMPTY_CONFIG,
+        GEMINI_MODEL: prev.GEMINI_MODEL,
+      }));
+
       setSaveSuccess(data.message || "Pengaturan berhasil disimpan!");
     } catch (err: any) {
       setErrorMessage(err.message || "Terjadi kesalahan saat menyimpan pengaturan.");
     } finally {
       setIsSaving(false);
     }
+  };
+
+  const renderStatusBadge = (key: keyof GoogleConfig) => {
+    if (configuredStatus[key]) {
+      return (
+        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+          Sudah Terpasang
+        </span>
+      );
+    }
+    return (
+      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400">
+        Belum Diisi
+      </span>
+    );
   };
 
   return (
@@ -131,7 +180,7 @@ export default function SettingsPage() {
           <div>
             <p className="font-semibold text-white mb-0.5">Konfigurasi Environment Aplikasi</p>
             <p className="text-slate-400 leading-relaxed">
-              Perubahan yang disimpan di halaman ini akan memperbarui konfigurasi runtime backend untuk Gemini AI, Google OAuth, Google Classroom, Google Drive, Google Sheets, dan Apps Script. Untuk penyimpanan permanen saat server restart, pastikan nilai utama juga terpasang di Hugging Face Space Secrets.
+              Demi keamanan, nilai kredensial dan ID yang tersimpan tidak ditampilkan kembali di form ini. Isi hanya kolom yang ingin Anda tambahkan atau perbarui, lalu simpan perubahan.
             </p>
           </div>
         </div>
@@ -152,10 +201,10 @@ export default function SettingsPage() {
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400">
             <Loader2 className="w-8 h-8 animate-spin text-violet-500 mb-3" />
-            <p className="text-sm">Memuat konfigurasi sistem...</p>
+            <p className="text-sm">Memuat status konfigurasi sistem...</p>
           </div>
         ) : (
-          <form onSubmit={handleSave} className="space-y-6">
+          <form onSubmit={handleSave} autoComplete="off" className="space-y-6">
             {/* GRUP 0: GEMINI AI API KEY & MODEL */}
             <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-6 space-y-4 shadow-xl">
               <div className="flex items-center gap-2.5 border-b border-slate-800 pb-3.5">
@@ -170,15 +219,19 @@ export default function SettingsPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    GEMINI_API_KEY
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      GEMINI_API_KEY
+                    </label>
+                    {renderStatusBadge("GEMINI_API_KEY")}
+                  </div>
                   <div className="relative">
                     <input
                       type={showGeminiKey ? "text" : "password"}
                       value={config.GEMINI_API_KEY}
                       onChange={(e) => handleChange("GEMINI_API_KEY", e.target.value)}
-                      placeholder="AIzaSyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                      autoComplete="new-password"
+                      placeholder="Masukkan GEMINI_API_KEY baru..."
                       className="w-full pl-3.5 pr-10 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-fuchsia-500 outline-none transition-all"
                     />
                     <button
@@ -245,28 +298,35 @@ export default function SettingsPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    GOOGLE_CLIENT_ID
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      GOOGLE_CLIENT_ID
+                    </label>
+                    {renderStatusBadge("GOOGLE_CLIENT_ID")}
+                  </div>
                   <input
                     type="text"
                     value={config.GOOGLE_CLIENT_ID}
                     onChange={(e) => handleChange("GOOGLE_CLIENT_ID", e.target.value)}
-                    placeholder="562642837637-xxxx.apps.googleusercontent.com"
+                    placeholder="Masukkan GOOGLE_CLIENT_ID baru..."
                     className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-violet-500 outline-none transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    GOOGLE_CLIENT_SECRET
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      GOOGLE_CLIENT_SECRET
+                    </label>
+                    {renderStatusBadge("GOOGLE_CLIENT_SECRET")}
+                  </div>
                   <div className="relative">
                     <input
                       type={showSecret ? "text" : "password"}
                       value={config.GOOGLE_CLIENT_SECRET}
                       onChange={(e) => handleChange("GOOGLE_CLIENT_SECRET", e.target.value)}
-                      placeholder="GOCSPX-xxxxxxxxxxxxxxxx"
+                      autoComplete="new-password"
+                      placeholder="Masukkan GOOGLE_CLIENT_SECRET baru..."
                       className="w-full pl-3.5 pr-10 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-violet-500 outline-none transition-all"
                     />
                     <button
@@ -281,14 +341,17 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    GOOGLE_REDIRECT_URI
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      GOOGLE_REDIRECT_URI
+                    </label>
+                    {renderStatusBadge("GOOGLE_REDIRECT_URI")}
+                  </div>
                   <input
                     type="text"
                     value={config.GOOGLE_REDIRECT_URI}
                     onChange={(e) => handleChange("GOOGLE_REDIRECT_URI", e.target.value)}
-                    placeholder="https://nizarngoiewg-nexora-guru-agent-api.hf.space/api/auth/google/callback"
+                    placeholder="Masukkan GOOGLE_REDIRECT_URI baru..."
                     className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-violet-500 outline-none transition-all"
                   />
                 </div>
@@ -309,41 +372,50 @@ export default function SettingsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    GOOGLE_DRIVE_FOLDER_ID
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      GOOGLE_DRIVE_FOLDER_ID
+                    </label>
+                    {renderStatusBadge("GOOGLE_DRIVE_FOLDER_ID")}
+                  </div>
                   <input
                     type="text"
                     value={config.GOOGLE_DRIVE_FOLDER_ID}
                     onChange={(e) => handleChange("GOOGLE_DRIVE_FOLDER_ID", e.target.value)}
-                    placeholder="1biQf6qGOYSzvANNPKYkSH71dVal6EMiq"
+                    placeholder="Masukkan GOOGLE_DRIVE_FOLDER_ID baru..."
                     className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-violet-500 outline-none transition-all"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    GOOGLE_SHEET_TEMPLATE_ID
-                  </label>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-semibold text-slate-300">
+                      GOOGLE_SHEET_TEMPLATE_ID
+                    </label>
+                    {renderStatusBadge("GOOGLE_SHEET_TEMPLATE_ID")}
+                  </div>
                   <input
                     type="text"
                     value={config.GOOGLE_SHEET_TEMPLATE_ID}
                     onChange={(e) => handleChange("GOOGLE_SHEET_TEMPLATE_ID", e.target.value)}
-                    placeholder="1IS1-nBNKaAY5P8vTg2xmYPugI1I1LB8AMW5-W0vD27g"
+                    placeholder="Masukkan GOOGLE_SHEET_TEMPLATE_ID baru..."
                     className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-violet-500 outline-none transition-all"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  GOOGLE_SERVICE_ACCOUNT_FILE
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-300">
+                    GOOGLE_SERVICE_ACCOUNT_FILE
+                  </label>
+                  {renderStatusBadge("GOOGLE_SERVICE_ACCOUNT_FILE")}
+                </div>
                 <input
                   type="text"
                   value={config.GOOGLE_SERVICE_ACCOUNT_FILE}
                   onChange={(e) => handleChange("GOOGLE_SERVICE_ACCOUNT_FILE", e.target.value)}
-                  placeholder="credentials/google_service_account.json"
+                  placeholder="Contoh: credentials/google_service_account.json"
                   className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-violet-500 outline-none transition-all"
                 />
               </div>
@@ -362,14 +434,17 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                  GOOGLE_APPS_SCRIPT_URL
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-300">
+                    GOOGLE_APPS_SCRIPT_URL
+                  </label>
+                  {renderStatusBadge("GOOGLE_APPS_SCRIPT_URL")}
+                </div>
                 <input
                   type="url"
                   value={config.GOOGLE_APPS_SCRIPT_URL}
                   onChange={(e) => handleChange("GOOGLE_APPS_SCRIPT_URL", e.target.value)}
-                  placeholder="https://script.google.com/macros/s/.../exec"
+                  placeholder="Masukkan URL Web App deployment baru..."
                   className="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-900 border border-slate-800 rounded-xl text-white focus:border-violet-500 outline-none transition-all"
                 />
               </div>
