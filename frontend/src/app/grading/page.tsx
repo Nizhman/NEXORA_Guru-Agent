@@ -126,49 +126,57 @@ export default function GradingAssistantPage() {
   };
 
   return (
-    <div className="relative flex-1 min-h-screen bg-[#09090b] text-slate-100 overflow-hidden font-sans">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-32 -left-32 w-[30rem] h-[30rem] rounded-full bg-indigo-600/15 blur-[120px]" />
-        <div className="absolute top-1/2 -right-32 w-[28rem] h-[28rem] rounded-full bg-purple-600/10 blur-[120px]" />
+    <div className="relative flex-1 min-h-screen w-full overflow-x-hidden bg-[#09090b] text-slate-100 font-sans pb-10 sm:pb-12">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-[20rem] sm:w-[30rem] h-[20rem] sm:h-[30rem] rounded-full bg-indigo-600/15 blur-[120px]" />
+        <div className="absolute top-1/2 -right-32 w-[18rem] sm:w-[28rem] h-[18rem] sm:h-[28rem] rounded-full bg-purple-600/10 blur-[120px]" />
       </div>
 
       <div className="relative">
         <Header title="Asisten Penilaian" />
 
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1400px] mx-auto">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1400px] mx-auto">
           {/* BARIS STATUS KONFIGURASI AI */}
           {aiMeta && (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-[#12121a]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-6 py-3 bg-[#12121a]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl text-xs">
               <span className="text-slate-400">
                 {aiMeta.source === "executed"
                   ? "✓ Dieksekusi menggunakan konfigurasi aktif:"
                   : "Konfigurasi Settings terdeteksi:"}
               </span>
-              <div className="flex items-center gap-2 font-mono text-[11px] px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
-                <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Model: {aiMeta.model_used}</span>
-                <span className="text-slate-600">|</span>
-                <span>API Key: {aiMeta.api_key_preview}</span>
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 w-full sm:w-auto">
+                <Cpu className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                <span className="break-all">Model: {aiMeta.model_used}</span>
+                <span className="text-slate-600 hidden sm:inline">|</span>
+                <span className="break-all">API Key: {aiMeta.api_key_preview}</span>
               </div>
             </div>
           )}
 
           {/* Opsi Mode */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
             <div
               onClick={() => setMode("evaluate")}
-              className={`cursor-pointer relative p-5 rounded-2xl border transition-all ${
+              className={`cursor-pointer relative p-4 sm:p-5 rounded-2xl border transition-all ${
                 mode === "evaluate"
                   ? "bg-indigo-600/10 border-indigo-500/80 ring-2 ring-indigo-500/30 shadow-lg"
                   : "bg-[#12121a]/80 border-white/10 hover:border-white/20"
               }`}
             >
-              <div className="flex items-start gap-4">
-                <div className={`p-3 rounded-xl ${mode === "evaluate" ? "bg-indigo-500/20 text-indigo-400" : "bg-white/5 text-slate-400"}`}>
-                  <FileCheck className="w-6 h-6" />
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div
+                  className={`p-2.5 sm:p-3 rounded-xl shrink-0 ${
+                    mode === "evaluate"
+                      ? "bg-indigo-500/20 text-indigo-400"
+                      : "bg-white/5 text-slate-400"
+                  }`}
+                >
+                  <FileCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <div>
-                  <h3 className="font-bold text-sm text-slate-100">Opsi 1: AI Koreksi & Analisis Otomatis</h3>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm text-slate-100">
+                    Opsi 1: AI Koreksi & Analisis Otomatis
+                  </h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                     AI membaca lembar jawaban siswa, mengevaluasi berdasarkan rubrik, memberikan nilai, dan membuat analisis ringkas.
                   </p>
@@ -178,18 +186,26 @@ export default function GradingAssistantPage() {
 
             <div
               onClick={() => setMode("extract")}
-              className={`cursor-pointer relative p-5 rounded-2xl border transition-all ${
+              className={`cursor-pointer relative p-4 sm:p-5 rounded-2xl border transition-all ${
                 mode === "extract"
                   ? "bg-purple-600/10 border-purple-500/80 ring-2 ring-purple-500/30 shadow-lg"
                   : "bg-[#12121a]/80 border-white/10 hover:border-white/20"
               }`}
             >
-              <div className="flex items-start gap-4">
-                <div className={`p-3 rounded-xl ${mode === "extract" ? "bg-purple-500/20 text-purple-400" : "bg-white/5 text-slate-400"}`}>
-                  <ScanText className="w-6 h-6" />
+              <div className="flex items-start gap-3 sm:gap-4">
+                <div
+                  className={`p-2.5 sm:p-3 rounded-xl shrink-0 ${
+                    mode === "extract"
+                      ? "bg-purple-500/20 text-purple-400"
+                      : "bg-white/5 text-slate-400"
+                  }`}
+                >
+                  <ScanText className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <div>
-                  <h3 className="font-bold text-sm text-slate-100">Opsi 2: Ekstrak Nilai Fisik (OCR Only)</h3>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sm text-slate-100">
+                    Opsi 2: Ekstrak Nilai Fisik (OCR Only)
+                  </h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
                     Kertas ujian sudah dinilai manual. AI membaca Nama & Nilai dari berkas untuk direkap ke Google Sheets.
                   </p>
@@ -200,8 +216,8 @@ export default function GradingAssistantPage() {
 
           {/* Form Input */}
           <div className="relative rounded-2xl p-[1px] bg-gradient-to-b from-white/15 via-white/5 to-transparent shadow-2xl">
-            <div className="bg-[#12121a]/80 backdrop-blur-xl p-6 rounded-[calc(1rem-1px)] space-y-6">
-              <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="bg-[#12121a]/80 backdrop-blur-xl p-4 sm:p-6 rounded-[calc(1rem-1px)] space-y-5 sm:space-y-6">
+              <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
                 {mode === "evaluate" && (
                   <div className="space-y-2">
                     <label className="block text-xs font-semibold text-slate-300">
@@ -218,10 +234,10 @@ export default function GradingAssistantPage() {
                   </div>
                 )}
 
-                <div className="p-4 bg-white/[0.02] border border-white/10 rounded-xl space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-3.5 sm:p-4 bg-white/[0.02] border border-white/10 rounded-xl space-y-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
-                      <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                      <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
                       <span>Destinasi Google Sheets</span>
                     </div>
                     <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
@@ -229,7 +245,7 @@ export default function GradingAssistantPage() {
                         type="checkbox"
                         checked={createNewSheet}
                         onChange={(e) => setCreateNewSheet(e.target.checked)}
-                        className="rounded border-white/20 bg-white/5 text-emerald-500"
+                        className="rounded border-white/20 bg-white/5 text-emerald-500 shrink-0"
                       />
                       <span>Buat Sheet Baru Otomatis</span>
                     </label>
@@ -250,7 +266,7 @@ export default function GradingAssistantPage() {
                   <label className="block text-xs font-semibold text-slate-300">
                     Upload Foto / PDF Lembar Jawaban Siswa
                   </label>
-                  <div className="relative border-2 border-dashed border-white/15 rounded-2xl p-6 text-center hover:border-indigo-500/50 transition-colors bg-white/[0.01]">
+                  <div className="relative border-2 border-dashed border-white/15 rounded-2xl p-5 sm:p-6 text-center hover:border-indigo-500/50 transition-colors bg-white/[0.01]">
                     <input
                       type="file"
                       multiple
@@ -259,7 +275,7 @@ export default function GradingAssistantPage() {
                       className="absolute inset-0 opacity-0 cursor-pointer w-full h-full"
                     />
                     <div className="space-y-2 pointer-events-none">
-                      <Upload className="w-8 h-8 text-slate-400 mx-auto" />
+                      <Upload className="w-7 h-7 sm:w-8 sm:h-8 text-slate-400 mx-auto" />
                       <p className="text-xs font-semibold text-slate-300">
                         Klik atau seret banyak berkas ke sini
                       </p>
@@ -271,17 +287,19 @@ export default function GradingAssistantPage() {
                 </div>
 
                 {files.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-2">
+                  <div className="flex flex-wrap gap-2 pt-1">
                     {files.map((file, idx) => (
                       <div
                         key={idx}
-                        className="px-3 py-1.5 text-xs bg-white/[0.05] border border-white/10 rounded-lg flex items-center gap-2 text-slate-300"
+                        className="max-w-full px-3 py-1.5 text-xs bg-white/[0.05] border border-white/10 rounded-lg flex items-center justify-between gap-2 text-slate-300"
                       >
-                        <span className="truncate max-w-[180px]">{file.name}</span>
+                        <span className="truncate max-w-[200px] sm:max-w-[240px]">
+                          {file.name}
+                        </span>
                         <button
                           type="button"
                           onClick={() => removeFile(idx)}
-                          className="text-slate-500 hover:text-rose-400"
+                          className="text-slate-500 hover:text-rose-400 shrink-0"
                         >
                           <X className="w-3.5 h-3.5" />
                         </button>
@@ -293,15 +311,17 @@ export default function GradingAssistantPage() {
                 <button
                   type="submit"
                   disabled={loading || files.length === 0}
-                  className="w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 transition-all shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 transition-all shadow-lg disabled:opacity-50 flex items-center justify-center gap-2 text-center"
                 >
                   {loading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Menganalisis Berkas & Sinkronisasi Sheets...
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                      <span>Menganalisis Berkas & Sinkronisasi Sheets...</span>
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4" /> Mulai Proses Batch ({files.length} Berkas)
+                      <Sparkles className="w-4 h-4 shrink-0" />
+                      <span>Mulai Proses Batch ({files.length} Berkas)</span>
                     </>
                   )}
                 </button>
@@ -311,10 +331,11 @@ export default function GradingAssistantPage() {
 
           {/* Hasil Tabel */}
           {results.length > 0 && (
-            <div className="p-6 bg-[#12121a]/90 border border-white/10 rounded-2xl space-y-4 shadow-xl">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="p-4 sm:p-6 bg-[#12121a]/90 border border-white/10 rounded-2xl space-y-4 shadow-xl">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 className="font-bold text-sm text-slate-100 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Hasil Analisis & Rekap Nilai
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Hasil Analisis & Rekap Nilai</span>
                 </h3>
 
                 {spreadsheetInfo?.spreadsheet_url && (
@@ -322,32 +343,40 @@ export default function GradingAssistantPage() {
                     href={spreadsheetInfo.spreadsheet_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-all"
+                    className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-all"
                   >
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                     <span>Buka Google Sheets Rekap</span>
                   </a>
                 )}
               </div>
 
-              <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left text-slate-300">
+              <div className="overflow-x-auto -mx-4 sm:mx-0 px-4 sm:px-0">
+                <table className="w-full min-w-[520px] text-xs text-left text-slate-300">
                   <thead className="bg-white/5 text-slate-200 font-semibold border-b border-white/10">
                     <tr>
-                      <th className="p-3">No</th>
-                      <th className="p-3">Nama Siswa</th>
-                      <th className="p-3">Nilai</th>
-                      {mode === "evaluate" && <th className="p-3">Analisis / Feedback AI</th>}
+                      <th className="p-2.5 sm:p-3 whitespace-nowrap">No</th>
+                      <th className="p-2.5 sm:p-3 whitespace-nowrap">Nama Siswa</th>
+                      <th className="p-2.5 sm:p-3 whitespace-nowrap">Nilai</th>
+                      {mode === "evaluate" && (
+                        <th className="p-2.5 sm:p-3 min-w-[220px]">Analisis / Feedback AI</th>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
                     {results.map((item, index) => (
-                      <tr key={index} className="hover:bg-white/[0.02]">
-                        <td className="p-3">{index + 1}</td>
-                        <td className="p-3 font-semibold text-white">{item.student_name}</td>
-                        <td className="p-3 font-bold text-emerald-400">{item.score}</td>
+                      <tr key={index} className="hover:bg-white/[0.02] align-top">
+                        <td className="p-2.5 sm:p-3 whitespace-nowrap">{index + 1}</td>
+                        <td className="p-2.5 sm:p-3 font-semibold text-white whitespace-nowrap">
+                          {item.student_name}
+                        </td>
+                        <td className="p-2.5 sm:p-3 font-bold text-emerald-400 whitespace-nowrap">
+                          {item.score}
+                        </td>
                         {mode === "evaluate" && (
-                          <td className="p-3 text-slate-400 leading-relaxed">{item.feedback}</td>
+                          <td className="p-2.5 sm:p-3 text-slate-400 leading-relaxed">
+                            {item.feedback}
+                          </td>
                         )}
                       </tr>
                     ))}

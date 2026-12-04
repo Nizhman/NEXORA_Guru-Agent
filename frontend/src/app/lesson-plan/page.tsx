@@ -182,42 +182,42 @@ Pastikan alur materi dimulai dari:
   };
 
   return (
-    <div className="relative flex-1 min-h-screen bg-[#09090b] text-slate-100 overflow-hidden font-sans">
+    <div className="relative flex-1 min-h-screen w-full overflow-x-hidden bg-[#09090b] text-slate-100 font-sans pb-10 sm:pb-12">
       {/* Mesh Glow Background */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-32 -left-32 w-[30rem] h-[30rem] rounded-full bg-indigo-600/15 blur-[120px]" />
-        <div className="absolute top-1/2 -right-32 w-[28rem] h-[28rem] rounded-full bg-purple-600/10 blur-[120px]" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-[20rem] sm:w-[30rem] h-[20rem] sm:h-[30rem] rounded-full bg-indigo-600/15 blur-[120px]" />
+        <div className="absolute top-1/2 -right-32 w-[18rem] sm:w-[28rem] h-[18rem] sm:h-[28rem] rounded-full bg-purple-600/10 blur-[120px]" />
       </div>
 
       <div className="relative">
         <Header title="Buat Presentasi" />
 
-        <div className="p-6 space-y-6 max-w-[1440px] mx-auto">
+        <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 max-w-[1440px] mx-auto">
           {/* BARIS STATUS KONFIGURASI AI */}
           {aiMeta && (
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-[#12121a]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl text-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-6 py-3 bg-[#12121a]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl text-xs">
               <span className="text-slate-400">
                 {aiMeta.source === "executed"
                   ? "✓ Dieksekusi menggunakan konfigurasi aktif:"
                   : "Konfigurasi Settings terdeteksi:"}
               </span>
-              <div className="flex items-center gap-2 font-mono text-[11px] px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
-                <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-                <span>Model: {aiMeta.model_used}</span>
-                <span className="text-slate-600">|</span>
-                <span>API Key: {aiMeta.api_key_preview}</span>
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 w-full sm:w-auto">
+                <Cpu className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                <span className="break-all">Model: {aiMeta.model_used}</span>
+                <span className="text-slate-600 hidden sm:inline">|</span>
+                <span className="break-all">API Key: {aiMeta.api_key_preview}</span>
               </div>
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
             {/* KOLOM KIRI: FORM KONFIGURASI & PILIHAN MODE MATERI */}
-            <div className="lg:col-span-5 bg-[#12121a]/90 backdrop-blur-xl p-6 rounded-2xl border border-white/10 shadow-2xl space-y-5 h-fit">
+            <div className="lg:col-span-5 bg-[#12121a]/90 backdrop-blur-xl p-4 sm:p-6 rounded-2xl border border-white/10 shadow-2xl space-y-5 h-fit min-w-0">
               <div className="flex items-center gap-3 border-b border-white/10 pb-4">
-                <div className="p-2.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-xl">
+                <div className="p-2.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 rounded-xl shrink-0">
                   <Presentation className="w-5 h-5" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-bold text-white text-sm">Konfigurasi Materi PPT</h3>
                   <p className="text-xs text-slate-400">
                     Pilih input manual atau unggah dokumen RPS/Modul untuk dianalisis AI
@@ -259,7 +259,7 @@ Pastikan alur materi dimulai dari:
                   <label className="block text-xs font-semibold text-slate-300 mb-2">
                     Sumber Rincian Materi
                   </label>
-                  <div className="grid grid-cols-2 gap-2 p-1 bg-black/40 border border-white/10 rounded-xl mb-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 bg-black/40 border border-white/10 rounded-xl mb-3">
                     <button
                       type="button"
                       onClick={() => setInputMode("manual")}
@@ -269,7 +269,7 @@ Pastikan alur materi dimulai dari:
                           : "text-slate-400 hover:text-white"
                       }`}
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
+                      <Edit3 className="w-3.5 h-3.5 shrink-0" />
                       <span>Input Manual</span>
                     </button>
                     <button
@@ -281,7 +281,7 @@ Pastikan alur materi dimulai dari:
                           : "text-slate-400 hover:text-white"
                       }`}
                     >
-                      <Upload className="w-3.5 h-3.5" />
+                      <Upload className="w-3.5 h-3.5 shrink-0" />
                       <span>Upload Dokumen (AI)</span>
                     </button>
                   </div>
@@ -301,7 +301,7 @@ Pastikan alur materi dimulai dari:
                   ) : (
                     <div className="space-y-2.5">
                       {!uploadedFile ? (
-                        <label className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-white/15 hover:border-indigo-500/60 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] cursor-pointer transition-all text-center">
+                        <label className="flex flex-col items-center justify-center p-5 sm:p-6 border-2 border-dashed border-white/15 hover:border-indigo-500/60 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] cursor-pointer transition-all text-center">
                           <Upload className="w-7 h-7 text-indigo-400 mb-2" />
                           <span className="text-xs font-semibold text-slate-200">
                             Klik untuk unggah Dokumen RPS / Modul Ajar
@@ -321,10 +321,10 @@ Pastikan alur materi dimulai dari:
                           />
                         </label>
                       ) : (
-                        <div className="p-3.5 bg-indigo-500/10 border border-indigo-500/30 rounded-xl flex items-center justify-between">
-                          <div className="flex items-center gap-2.5 overflow-hidden">
+                        <div className="p-3.5 bg-indigo-500/10 border border-indigo-500/30 rounded-xl flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2.5 min-w-0">
                             <FileText className="w-5 h-5 text-indigo-400 shrink-0" />
-                            <div className="truncate">
+                            <div className="min-w-0">
                               <p className="text-xs font-semibold text-white truncate">
                                 {uploadedFile.name}
                               </p>
@@ -336,7 +336,7 @@ Pastikan alur materi dimulai dari:
                           <button
                             type="button"
                             onClick={() => setUploadedFile(null)}
-                            className="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors"
+                            className="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors shrink-0"
                             title="Hapus file"
                           >
                             <X className="w-4 h-4" />
@@ -350,7 +350,7 @@ Pastikan alur materi dimulai dari:
                   )}
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                       Target Jumlah Slide
@@ -398,16 +398,16 @@ Pastikan alur materi dimulai dari:
                 <button
                   type="submit"
                   disabled={isAnalyzing}
-                  className="w-full py-3 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white rounded-xl text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-500/25 disabled:opacity-50 active:scale-[0.98]"
+                  className="w-full py-3 px-4 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 text-white rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-500/25 disabled:opacity-50 active:scale-[0.98] text-center"
                 >
                   {isAnalyzing ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                       <span>AI Sedang Menganalisis Dokumen...</span>
                     </>
                   ) : (
                     <>
-                      <Wand2 className="w-4 h-4" />
+                      <Wand2 className="w-4 h-4 shrink-0" />
                       <span>
                         {inputMode === "upload"
                           ? "Analisis Dokumen & Buat Prompt"
@@ -420,11 +420,11 @@ Pastikan alur materi dimulai dari:
             </div>
 
             {/* KOLOM KANAN: HASIL ANALISIS AI, PROMPT SIAP SALIN, & TOMBOL NOTEBOOKLM */}
-            <div className="lg:col-span-7 bg-[#12121a]/90 backdrop-blur-xl p-6 md:p-8 rounded-2xl border border-white/10 shadow-2xl flex flex-col min-h-[600px]">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
-                <div className="flex items-center gap-2.5">
-                  <BookOpen className="w-5 h-5 text-indigo-400" />
-                  <div>
+            <div className="lg:col-span-7 bg-[#12121a]/90 backdrop-blur-xl p-4 sm:p-6 md:p-8 rounded-2xl border border-white/10 shadow-2xl flex flex-col min-h-[460px] sm:min-h-[600px] min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4 mb-5">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <BookOpen className="w-5 h-5 text-indigo-400 shrink-0" />
+                  <div className="min-w-0">
                     <h3 className="font-bold text-white text-sm">Hasil Prompt Siap Pakai</h3>
                     <p className="text-[11px] text-slate-400">
                       Salin prompt di bawah lalu tempelkan ke NotebookLM resmi
@@ -433,12 +433,12 @@ Pastikan alur materi dimulai dari:
                 </div>
 
                 {/* Tombol Aksi: Salin Prompt & Pindah ke NotebookLM */}
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 shrink-0">
                   {generatedPrompt && (
                     <button
                       type="button"
                       onClick={handleCopyPrompt}
-                      className={`px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all border ${
+                      className={`justify-center px-3.5 py-2 text-xs font-semibold rounded-xl flex items-center gap-1.5 transition-all border ${
                         copied
                           ? "bg-emerald-500/20 border-emerald-500/40 text-emerald-300"
                           : "bg-white/[0.06] hover:bg-white/[0.12] border-white/10 text-slate-200"
@@ -446,12 +446,12 @@ Pastikan alur materi dimulai dari:
                     >
                       {copied ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           <span>Prompt Tersalin!</span>
                         </>
                       ) : (
                         <>
-                          <Copy className="w-3.5 h-3.5" />
+                          <Copy className="w-3.5 h-3.5 shrink-0" />
                           <span>Salin Prompt</span>
                         </>
                       )}
@@ -461,23 +461,23 @@ Pastikan alur materi dimulai dari:
                   <button
                     type="button"
                     onClick={handleOpenNotebookLM}
-                    className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 transition-all active:scale-95"
+                    className="justify-center px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 transition-all active:scale-95"
                   >
                     <span>Buka NotebookLM Resmi</span>
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </button>
                 </div>
               </div>
 
-              <div className="flex-1 flex flex-col space-y-4">
+              <div className="flex-1 flex flex-col space-y-4 min-w-0">
                 {/* Jika hasil berasal dari Analisis Dokumen AI, tampilkan ringkasan bahan kajian yang diekstrak */}
                 {aiExtractedSummary && (
-                  <div className="p-4 bg-purple-500/10 border border-purple-500/25 rounded-xl space-y-1.5">
+                  <div className="p-3.5 sm:p-4 bg-purple-500/10 border border-purple-500/25 rounded-xl space-y-1.5">
                     <p className="text-xs font-bold text-purple-300 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      Hasil Ekstraksi Bahan Kajian dari Dokumen:
+                      <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                      <span>Hasil Ekstraksi Bahan Kajian dari Dokumen:</span>
                     </p>
-                    <pre className="text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
+                    <pre className="text-xs text-slate-200 whitespace-pre-wrap break-words font-sans leading-relaxed">
                       {aiExtractedSummary}
                     </pre>
                   </div>
@@ -488,11 +488,11 @@ Pastikan alur materi dimulai dari:
                     <textarea
                       value={generatedPrompt}
                       onChange={(e) => setGeneratedPrompt(e.target.value)}
-                      className="w-full flex-1 min-h-[380px] p-4 text-xs font-mono leading-relaxed bg-[#09090b]/90 border border-white/10 rounded-xl text-slate-200 focus:border-indigo-500 outline-none resize-none custom-scrollbar"
+                      className="w-full flex-1 min-h-[280px] sm:min-h-[380px] p-3.5 sm:p-4 text-xs font-mono leading-relaxed bg-[#09090b]/90 border border-white/10 rounded-xl text-slate-200 focus:border-indigo-500 outline-none resize-y custom-scrollbar"
                     />
                     <div className="p-3.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-xs text-indigo-300 flex items-start gap-2.5">
                       <Sparkles className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
-                      <p>
+                      <p className="leading-relaxed">
                         <strong>Langkah Selanjutnya:</strong> Klik <strong>Salin Prompt</strong>, lalu tekan{" "}
                         <strong>Buka NotebookLM Resmi</strong>. Buat notebook baru, unggah file{" "}
                         <em>RPS / Modul Ajar</em> Anda sebagai sumber di NotebookLM, lalu tempelkan prompt di atas ke kolom chat.
@@ -500,9 +500,9 @@ Pastikan alur materi dimulai dari:
                     </div>
                   </div>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center text-slate-400 space-y-3 py-20 border-2 border-dashed border-white/10 rounded-2xl bg-white/[0.01]">
-                    <div className="p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl text-indigo-400">
-                      <Layers className="w-8 h-8" />
+                  <div className="flex-1 flex flex-col items-center justify-center text-slate-400 space-y-3 py-12 sm:py-20 border-2 border-dashed border-white/10 rounded-2xl bg-white/[0.01]">
+                    <div className="p-3.5 sm:p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl text-indigo-400">
+                      <Layers className="w-7 h-7 sm:w-8 sm:h-8" />
                     </div>
                     <div className="text-center max-w-sm px-4">
                       <p className="text-sm font-semibold text-slate-200">

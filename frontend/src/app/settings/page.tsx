@@ -157,27 +157,27 @@ export default function SettingsPage() {
   const renderStatusBadge = (key: keyof GoogleConfig) => {
     if (configuredStatus[key]) {
       return (
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shrink-0">
           Sudah Terpasang
         </span>
       );
     }
     return (
-      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400">
+      <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-400 shrink-0">
         Belum Diisi
       </span>
     );
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0d17] text-slate-100 pb-12">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#0b0d17] text-slate-100 pb-10 sm:pb-12">
       <Header title="Pengaturan Integrasi API & Google" />
 
-      <main className="px-6 mt-6 max-w-4xl mx-auto space-y-6">
+      <main className="px-4 sm:px-6 mt-4 sm:mt-6 max-w-4xl mx-auto space-y-5 sm:space-y-6">
         {/* Banner Informasi Keamanan */}
-        <div className="p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl flex items-start gap-3 text-xs text-indigo-300">
+        <div className="p-3.5 sm:p-4 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl flex items-start gap-3 text-xs text-indigo-300">
           <ShieldCheck className="w-5 h-5 text-indigo-400 shrink-0 mt-0.5" />
-          <div>
+          <div className="min-w-0">
             <p className="font-semibold text-white mb-0.5">Konfigurasi Environment Aplikasi</p>
             <p className="text-slate-400 leading-relaxed">
               Demi keamanan, nilai kredensial dan ID yang tersimpan tidak ditampilkan kembali di form ini. Isi hanya kolom yang ingin Anda tambahkan atau perbarui, lalu simpan perubahan.
@@ -188,12 +188,12 @@ export default function SettingsPage() {
         {saveSuccess && (
           <div className="p-3.5 bg-emerald-500/10 border border-emerald-500/30 rounded-xl flex items-center gap-2.5 text-xs text-emerald-400">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{saveSuccess}</span>
+            <span className="break-words">{saveSuccess}</span>
           </div>
         )}
 
         {errorMessage && (
-          <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-400">
+          <div className="p-3.5 bg-rose-500/10 border border-rose-500/30 rounded-xl text-xs text-rose-400 break-words">
             {errorMessage}
           </div>
         )}
@@ -204,12 +204,12 @@ export default function SettingsPage() {
             <p className="text-sm">Memuat status konfigurasi sistem...</p>
           </div>
         ) : (
-          <form onSubmit={handleSave} autoComplete="off" className="space-y-6">
+          <form onSubmit={handleSave} autoComplete="off" className="space-y-5 sm:space-y-6">
             {/* GRUP 0: GEMINI AI API KEY & MODEL */}
-            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
               <div className="flex items-center gap-2.5 border-b border-slate-800 pb-3.5">
-                <Sparkles className="w-5 h-5 text-fuchsia-400" />
-                <div>
+                <Sparkles className="w-5 h-5 text-fuchsia-400 shrink-0" />
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-white">Konfigurasi Gemini AI</h3>
                   <p className="text-[11px] text-slate-400">
                     Kunci API dan pilihan model AI utama untuk fitur RPP, Quiz Generator, dan AI Grading
@@ -219,7 +219,7 @@ export default function SettingsPage() {
 
               <div className="space-y-4">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-300">
                       GEMINI_API_KEY
                     </label>
@@ -246,14 +246,14 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-300">
                       GEMINI_MODEL (Model Utama)
                     </label>
                     <button
                       type="button"
                       onClick={() => setCustomModelMode(!customModelMode)}
-                      className="text-[11px] text-fuchsia-400 hover:text-fuchsia-300 underline"
+                      className="text-[11px] text-fuchsia-400 hover:text-fuchsia-300 underline text-left sm:text-right w-fit"
                     >
                       {customModelMode ? "Pilih dari daftar standar" : "Input nama model manual"}
                     </button>
@@ -285,10 +285,10 @@ export default function SettingsPage() {
             </div>
 
             {/* GRUP 1: GOOGLE OAUTH 2.0 */}
-            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
               <div className="flex items-center gap-2.5 border-b border-slate-800 pb-3.5">
-                <KeyRound className="w-5 h-5 text-violet-400" />
-                <div>
+                <KeyRound className="w-5 h-5 text-violet-400 shrink-0" />
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-white">Kredensial Google OAuth 2.0</h3>
                   <p className="text-[11px] text-slate-400">
                     Digunakan untuk login akun pengajar dan sinkronisasi Google Classroom
@@ -298,7 +298,7 @@ export default function SettingsPage() {
 
               <div className="space-y-4">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-300">
                       GOOGLE_CLIENT_ID
                     </label>
@@ -314,7 +314,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-300">
                       GOOGLE_CLIENT_SECRET
                     </label>
@@ -341,7 +341,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-300">
                       GOOGLE_REDIRECT_URI
                     </label>
@@ -359,10 +359,10 @@ export default function SettingsPage() {
             </div>
 
             {/* GRUP 2: GOOGLE DRIVE, SHEETS & SERVICE ACCOUNT */}
-            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
               <div className="flex items-center gap-2.5 border-b border-slate-800 pb-3.5">
-                <FolderKanban className="w-5 h-5 text-emerald-400" />
-                <div>
+                <FolderKanban className="w-5 h-5 text-emerald-400 shrink-0" />
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-white">Google Drive, Sheets & Service Account</h3>
                   <p className="text-[11px] text-slate-400">
                     ID folder penyimpanan, template rekap nilai, dan file kredensial service account
@@ -372,7 +372,7 @@ export default function SettingsPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-300">
                       GOOGLE_DRIVE_FOLDER_ID
                     </label>
@@ -388,7 +388,7 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                     <label className="block text-xs font-semibold text-slate-300">
                       GOOGLE_SHEET_TEMPLATE_ID
                     </label>
@@ -405,7 +405,7 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                   <label className="block text-xs font-semibold text-slate-300">
                     GOOGLE_SERVICE_ACCOUNT_FILE
                   </label>
@@ -422,10 +422,10 @@ export default function SettingsPage() {
             </div>
 
             {/* GRUP 3: GOOGLE APPS SCRIPT WEBHOOK */}
-            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-6 space-y-4 shadow-xl">
+            <div className="bg-[#0f111a] border border-slate-800/80 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xl">
               <div className="flex items-center gap-2.5 border-b border-slate-800 pb-3.5">
-                <Link2 className="w-5 h-5 text-amber-400" />
-                <div>
+                <Link2 className="w-5 h-5 text-amber-400 shrink-0" />
+                <div className="min-w-0">
                   <h3 className="text-sm font-bold text-white">Google Apps Script Endpoint</h3>
                   <p className="text-[11px] text-slate-400">
                     URL Web App deployment untuk otomasi Google Forms & Scripts
@@ -434,7 +434,7 @@ export default function SettingsPage() {
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
                   <label className="block text-xs font-semibold text-slate-300">
                     GOOGLE_APPS_SCRIPT_URL
                   </label>
@@ -451,20 +451,20 @@ export default function SettingsPage() {
             </div>
 
             {/* TOMBOL SIMPAN */}
-            <div className="flex justify-end">
+            <div className="flex justify-stretch sm:justify-end">
               <button
                 type="submit"
                 disabled={isSaving}
-                className="px-6 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50"
+                className="w-full sm:w-auto justify-center px-6 py-3 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white rounded-xl text-xs font-semibold flex items-center gap-2 shadow-lg shadow-violet-600/25 transition-all disabled:opacity-50"
               >
                 {isSaving ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     <span>Menyimpan Konfigurasi...</span>
                   </>
                 ) : (
                   <>
-                    <Save className="w-4 h-4" />
+                    <Save className="w-4 h-4 shrink-0" />
                     <span>Simpan Perubahan</span>
                   </>
                 )}

@@ -196,39 +196,39 @@ export default function QuizGeneratorPage() {
   };
 
   return (
-    <div className="relative flex-1 min-h-screen bg-[#09090b] text-slate-100 overflow-hidden font-sans">
+    <div className="relative flex-1 min-h-screen w-full overflow-x-hidden bg-[#09090b] text-slate-100 font-sans pb-10 sm:pb-12">
       {/* Mesh Glow Background */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="absolute -top-32 -left-32 w-[30rem] h-[30rem] rounded-full bg-indigo-600/15 blur-[120px]" />
-        <div className="absolute top-1/2 -right-32 w-[28rem] h-[28rem] rounded-full bg-purple-600/10 blur-[120px]" />
-        <div className="absolute -bottom-32 left-1/3 w-[32rem] h-[32rem] rounded-full bg-emerald-500/10 blur-[120px]" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-[20rem] sm:w-[30rem] h-[20rem] sm:h-[30rem] rounded-full bg-indigo-600/15 blur-[120px]" />
+        <div className="absolute top-1/2 -right-32 w-[18rem] sm:w-[28rem] h-[18rem] sm:h-[28rem] rounded-full bg-purple-600/10 blur-[120px]" />
+        <div className="absolute -bottom-32 left-1/3 w-[20rem] sm:w-[32rem] h-[20rem] sm:h-[32rem] rounded-full bg-emerald-500/10 blur-[120px]" />
       </div>
 
       <div className="relative">
         <Header title="Generator Kuis" />
 
-        <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-[1400px] mx-auto">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1400px] mx-auto">
           {/* PANEL KONTROL & FORM INPUT */}
           <div className="relative rounded-2xl p-[1px] bg-gradient-to-b from-white/15 via-white/5 to-transparent shadow-2xl">
-            <div className="bg-[#12121a]/80 backdrop-blur-xl p-6 rounded-[calc(1rem-1px)] space-y-4">
+            <div className="bg-[#12121a]/80 backdrop-blur-xl p-4 sm:p-6 rounded-[calc(1rem-1px)] space-y-4">
               {/* Baris Status Konfigurasi AI */}
               {aiMeta && (
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/10 text-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10 text-xs">
                   <span className="text-slate-400">
                     {aiMeta.source === "executed"
                       ? "Dieksekusi menggunakan konfigurasi aktif:"
                       : "Konfigurasi Settings terdeteksi:"}
                   </span>
-                  <div className="flex items-center gap-2 font-mono text-[11px] px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
-                    <Cpu className="w-3.5 h-3.5 text-indigo-400" />
-                    <span>Model: {aiMeta.model_used}</span>
-                    <span className="text-slate-600">|</span>
-                    <span>API Key: {aiMeta.api_key_preview}</span>
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 w-full sm:w-auto">
+                    <Cpu className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                    <span className="break-all">Model: {aiMeta.model_used}</span>
+                    <span className="text-slate-600 hidden sm:inline">|</span>
+                    <span className="break-all">API Key: {aiMeta.api_key_preview}</span>
                   </div>
                 </div>
               )}
 
-              <form onSubmit={handleGenerate} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+              <form onSubmit={handleGenerate} className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 items-end">
                 {/* Topik / Materi */}
                 <div className="md:col-span-5">
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
@@ -238,7 +238,7 @@ export default function QuizGeneratorPage() {
                     type="text"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
-                    className="w-full px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
+                    className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
                     placeholder="Contoh: Dasar-dasar Pemrograman Python"
                     required
                   />
@@ -254,7 +254,7 @@ export default function QuizGeneratorPage() {
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
                     placeholder="Contoh: Pemrograman Web"
-                    className="w-full px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
+                    className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
                     required
                   />
                 </div>
@@ -269,7 +269,7 @@ export default function QuizGeneratorPage() {
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
                     placeholder="Contoh: Mahasiswa Semester 5"
-                    className="w-full px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
+                    className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
                     required
                   />
                 </div>
@@ -286,25 +286,27 @@ export default function QuizGeneratorPage() {
                     value={count}
                     onChange={(e) => setCount(e.target.value)}
                     placeholder="Contoh: 5"
-                    className="w-full px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all [color-scheme:dark]"
+                    className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all [color-scheme:dark]"
                     required
                   />
                 </div>
 
                 {/* Tombol Action */}
-                <div className="md:col-span-12 pt-2">
+                <div className="md:col-span-12 pt-1 sm:pt-2">
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 transition-all shadow-lg shadow-indigo-500/25 disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
+                    className="w-full py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:opacity-95 transition-all shadow-lg shadow-indigo-500/25 disabled:opacity-50 flex items-center justify-center gap-2 active:scale-[0.98]"
                   >
                     {loading ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin" /> Generating...
+                        <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                        <span>Generating...</span>
                       </>
                     ) : (
                       <>
-                        <Sparkles className="w-4 h-4" /> Buat Kuis AI
+                        <Sparkles className="w-4 h-4 shrink-0" />
+                        <span>Buat Kuis AI</span>
                       </>
                     )}
                   </button>
@@ -315,42 +317,44 @@ export default function QuizGeneratorPage() {
 
           {/* BARIS TOMBOL EKSPOR (HANYA MUNCUL JIKA KUIS SUDAH DIBUAT) */}
           {questions.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-[#12121a]/90 border border-white/10 rounded-2xl backdrop-blur-xl shadow-xl">
-              <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 font-medium">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-4 bg-[#12121a]/90 border border-white/10 rounded-2xl backdrop-blur-xl shadow-xl">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs text-slate-300 font-medium min-w-0">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-indigo-400" />
+                  <BookOpen className="w-4 h-4 text-indigo-400 shrink-0" />
                   <span>Format Ekspor Kuis ({questions.length} Soal):</span>
                 </div>
                 {aiMeta && (
-                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300">
+                  <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300 break-all">
                     ✓ {aiMeta.model_used} ({aiMeta.api_key_preview})
                   </span>
                 )}
               </div>
-              <div className="flex flex-wrap items-center gap-2.5">
+              <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
                 <button
                   onClick={handleExportDocx}
-                  className="px-3.5 py-2 text-xs font-semibold text-white bg-blue-600/80 hover:bg-blue-600 border border-blue-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md active:scale-95"
+                  className="justify-center px-3.5 py-2 text-xs font-semibold text-white bg-blue-600/80 hover:bg-blue-600 border border-blue-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md active:scale-95"
                 >
-                  <FileText className="w-3.5 h-3.5" /> Word (.docx)
+                  <FileText className="w-3.5 h-3.5 shrink-0" />
+                  <span>Word (.docx)</span>
                 </button>
                 <button
                   onClick={handleExportPdf}
-                  className="px-3.5 py-2 text-xs font-semibold text-white bg-rose-600/80 hover:bg-rose-600 border border-rose-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md active:scale-95"
+                  className="justify-center px-3.5 py-2 text-xs font-semibold text-white bg-rose-600/80 hover:bg-rose-600 border border-rose-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md active:scale-95"
                 >
-                  <Download className="w-3.5 h-3.5" /> PDF Document
+                  <Download className="w-3.5 h-3.5 shrink-0" />
+                  <span>PDF Document</span>
                 </button>
                 <button
                   onClick={handleExportGoogleForm}
                   disabled={exportingGForm}
-                  className="px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600/80 hover:bg-emerald-600 border border-emerald-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md disabled:opacity-50 active:scale-95"
+                  className="justify-center px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600/80 hover:bg-emerald-600 border border-emerald-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md disabled:opacity-50 active:scale-95"
                 >
                   {exportingGForm ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                   ) : (
-                    <ExternalLink className="w-3.5 h-3.5" />
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   )}
-                  Google Forms
+                  <span>Google Forms</span>
                 </button>
               </div>
             </div>
@@ -362,10 +366,10 @@ export default function QuizGeneratorPage() {
               /* Skeleton Loader */
               <div className="space-y-4">
                 {[1, 2, 3].map((n) => (
-                  <div key={n} className="p-6 bg-[#12121a]/60 border border-white/10 rounded-2xl animate-pulse space-y-3">
-                    <div className="h-5 bg-white/10 rounded w-1/4" />
+                  <div key={n} className="p-4 sm:p-6 bg-[#12121a]/60 border border-white/10 rounded-2xl animate-pulse space-y-3">
+                    <div className="h-5 bg-white/10 rounded w-1/3 sm:w-1/4" />
                     <div className="h-4 bg-white/5 rounded w-3/4" />
-                    <div className="grid grid-cols-2 gap-2 pt-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
                       <div className="h-10 bg-white/5 rounded-xl" />
                       <div className="h-10 bg-white/5 rounded-xl" />
                     </div>
@@ -379,17 +383,18 @@ export default function QuizGeneratorPage() {
                   key={idx}
                   className="relative rounded-2xl p-[1px] bg-gradient-to-b from-white/10 via-white/5 to-transparent shadow-lg"
                 >
-                  <div className="bg-[#12121a]/80 backdrop-blur-xl p-6 rounded-[calc(1rem-1px)] space-y-4">
-                    <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <div className="bg-[#12121a]/80 backdrop-blur-xl p-4 sm:p-6 rounded-[calc(1rem-1px)] space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                       <span className="font-bold text-sm text-indigo-400">
                         Soal #{q.id || idx + 1}
                       </span>
-                      <span className="text-xs px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full font-semibold flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Kunci: {q.answer}
+                      <span className="text-xs px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full font-semibold flex items-center gap-1.5 max-w-full">
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <span className="break-words">Kunci: {q.answer}</span>
                       </span>
                     </div>
 
-                    <p className="font-semibold text-slate-100 text-sm leading-relaxed">
+                    <p className="font-semibold text-slate-100 text-sm leading-relaxed break-words">
                       {q.question}
                     </p>
 
@@ -397,14 +402,14 @@ export default function QuizGeneratorPage() {
                       {q.options?.map((opt: string, i: number) => (
                         <div
                           key={i}
-                          className="p-3 text-xs bg-white/[0.03] border border-white/10 rounded-xl text-slate-300 hover:bg-white/[0.06] transition-colors"
+                          className="p-3 text-xs bg-white/[0.03] border border-white/10 rounded-xl text-slate-300 hover:bg-white/[0.06] transition-colors break-words"
                         >
                           {opt}
                         </div>
                       ))}
                     </div>
 
-                    <div className="pt-2 text-xs text-amber-300/90 bg-amber-500/10 p-3.5 rounded-xl border border-amber-500/20">
+                    <div className="pt-2 text-xs text-amber-300/90 bg-amber-500/10 p-3.5 rounded-xl border border-amber-500/20 leading-relaxed break-words">
                       <span className="font-semibold text-amber-400">Pembahasan:</span>{" "}
                       {q.explanation}
                     </div>
@@ -413,9 +418,9 @@ export default function QuizGeneratorPage() {
               ))
             ) : (
               /* Empty State */
-              <div className="p-16 border-2 border-dashed border-white/10 rounded-2xl bg-white/[0.01] text-center space-y-3">
-                <div className="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 w-fit mx-auto">
-                  <HelpCircle className="w-8 h-8" />
+              <div className="p-8 sm:p-16 border-2 border-dashed border-white/10 rounded-2xl bg-white/[0.01] text-center space-y-3">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 w-fit mx-auto">
+                  <HelpCircle className="w-7 h-7 sm:w-8 sm:h-8" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-slate-300">Belum Ada Kuis yang Dibuat</p>
