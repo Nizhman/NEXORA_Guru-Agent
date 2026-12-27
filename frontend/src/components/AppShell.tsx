@@ -121,7 +121,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen w-full overflow-x-hidden bg-[#0b0d17] text-slate-100">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block lg:w-64 lg:shrink-0 border-r border-slate-800/80 bg-[#0f111a]">
-          <div className="sticky top-0 h-screen overflow-y-auto">
+          <div className="sticky top-0 h-screen overflow-y-auto no-scrollbar">
             <Sidebar />
           </div>
         </aside>
@@ -162,21 +162,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             }
           }}
         >
-          {/* Drawer Header (hanya tombol tutup) */}
-          <div className="flex items-center justify-end px-4 h-14 border-b border-slate-800/80 shrink-0">
+          {/* Tombol X sejajar di kanan atas dengan fade tipis */}
+          <div className="pointer-events-none sticky top-0 z-20 flex justify-end px-3 pt-3 pb-2 bg-gradient-to-b from-[#0f111a] via-[#0f111a]/85 to-transparent">
             <button
               ref={closeBtnRef}
               type="button"
               onClick={closeDrawer}
               aria-label="Tutup menu navigasi"
-              className="p-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/80 border border-slate-800 transition focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="pointer-events-auto w-9 h-9 inline-flex items-center justify-center rounded-full bg-slate-900/95 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/80 shadow-lg active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Drawer Body */}
-          <div className="flex-1 overflow-y-auto overscroll-contain">
+          <div className="-mt-12 flex-1 overflow-y-auto overscroll-contain no-scrollbar">
             <Sidebar />
           </div>
 
