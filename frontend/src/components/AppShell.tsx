@@ -124,18 +124,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        {/* Mobile Backdrop tanpa warna gelap/strip */}
-        <div
-          onClick={closeDrawer}
-          aria-hidden={!mobileOpen}
-          className={`fixed inset-0 z-40 lg:hidden bg-transparent transition-opacity duration-300 ${
-            mobileOpen
-              ? "opacity-100 pointer-events-auto"
-              : "opacity-0 pointer-events-none"
-          }`}
-        />
-
-        {/* Mobile Drawer penuh tanpa strip/border kanan */}
+        {/* Mobile Drawer penuh tanpa backdrop/penutup */}
         <aside
           role="dialog"
           aria-modal="true"
@@ -148,7 +137,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               ? `translateX(${Math.min(0, dragOffset)}px)`
               : "translateX(-100%)",
           }}
-          className={`fixed inset-0 z-50 lg:hidden h-dvh w-full flex flex-col bg-[#0f111a] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${
+          className={`fixed inset-0 z-50 lg:hidden h-dvh w-screen flex flex-col bg-[#0f111a] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${
+            mobileOpen ? "visible pointer-events-auto" : "invisible pointer-events-none"
+          } ${
             isDragging
               ? "transition-none"
               : "transition-transform duration-300 ease-out"
@@ -160,21 +151,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             }
           }}
         >
-          {/* Tombol X di kanan atas */}
-          <div className="pointer-events-none sticky top-0 z-20 flex justify-end px-4 pt-4 pb-2 bg-gradient-to-b from-[#0f111a] via-[#0f111a]/80 to-transparent">
-            <button
-              ref={closeBtnRef}
-              type="button"
-              onClick={closeDrawer}
-              aria-label="Tutup menu navigasi"
-              className="pointer-events-auto w-9 h-9 inline-flex items-center justify-center rounded-full bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/70 transition-colors focus:outline-none"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={closeDrawer}
+            aria-label="Tutup menu navigasi"
+            className="fixed top-4 right-4 z-20 w-9 h-9 inline-flex items-center justify-center rounded-full bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/70 transition-colors focus:outline-none"
+          >
+            <X className="w-4 h-4" />
+          </button>
 
-          {/* Drawer Body */}
-          <div className="-mt-12 flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar">
+          <div className="flex-1 min-h-0 w-full overflow-y-auto overscroll-contain no-scrollbar">
             <Sidebar />
           </div>
         </aside>
