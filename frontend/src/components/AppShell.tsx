@@ -117,22 +117,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       value={{ mobileOpen, openDrawer, closeDrawer, toggleDrawer }}
     >
       <div className="flex min-h-dvh w-full overflow-x-hidden bg-[#0b0d17] text-slate-100">
+        {/* Desktop Sidebar */}
         <aside className="hidden lg:block lg:w-64 lg:shrink-0 border-r border-slate-800/80 bg-[#0f111a]">
           <div className="sticky top-0 h-dvh overflow-y-auto no-scrollbar">
             <Sidebar />
           </div>
         </aside>
 
+        {/* Mobile Backdrop */}
         <div
           onClick={closeDrawer}
           aria-hidden={!mobileOpen}
-          className={`fixed inset-0 z-40 lg:hidden bg-black/70 backdrop-blur-xs transition-opacity duration-300 ${
+          className={`fixed inset-0 z-40 lg:hidden bg-black/50 transition-opacity duration-300 ${
             mobileOpen
               ? "opacity-100 pointer-events-auto"
               : "opacity-0 pointer-events-none"
           }`}
         />
 
+        {/* Mobile Slide-Over Drawer (tanpa strip/border berlebih di kanan) */}
         <aside
           role="dialog"
           aria-modal="true"
@@ -145,7 +148,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               ? `translateX(${Math.min(0, dragOffset)}px)`
               : "translateX(-100%)",
           }}
-          className={`fixed top-0 left-0 z-50 lg:hidden h-dvh w-[84vw] max-w-72 flex flex-col bg-[#0f111a] border-r border-slate-800/90 shadow-2xl pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${
+          className={`fixed inset-0 z-50 lg:hidden h-dvh w-full flex flex-col bg-[#0f111a] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] ${
             isDragging
               ? "transition-none"
               : "transition-transform duration-300 ease-out"
@@ -157,23 +160,26 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             }
           }}
         >
-          <div className="pointer-events-none sticky top-0 z-20 flex justify-end px-3 pt-3 pb-2 bg-gradient-to-b from-[#0f111a] via-[#0f111a]/85 to-transparent">
+          {/* Tombol X bersih di kanan atas */}
+          <div className="pointer-events-none sticky top-0 z-20 flex justify-end px-4 pt-4 pb-2 bg-gradient-to-b from-[#0f111a] via-[#0f111a]/80 to-transparent">
             <button
               ref={closeBtnRef}
               type="button"
               onClick={closeDrawer}
               aria-label="Tutup menu navigasi"
-              className="pointer-events-auto w-9 h-9 inline-flex items-center justify-center rounded-full bg-slate-900/95 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/80 shadow-lg active:scale-95 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="pointer-events-auto w-9 h-9 inline-flex items-center justify-center rounded-full bg-slate-900/90 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700/70 transition-colors focus:outline-none"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
+          {/* Drawer Body */}
           <div className="-mt-12 flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar">
             <Sidebar />
           </div>
         </aside>
 
+        {/* Main Content */}
         <main className="flex-1 min-w-0 flex flex-col">{children}</main>
       </div>
     </ShellContext.Provider>
