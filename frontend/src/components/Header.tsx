@@ -1,33 +1,56 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, Menu } from "lucide-react";
+import { useAppShell } from "./AppShell";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
-export default function Header({ title }: { title: string }) {
+interface HeaderProps {
+  title: string;
+  onOpenMenu?: () => void;
+}
+
+export default function Header({ title, onOpenMenu }: HeaderProps) {
+  const { openDrawer } = useAppShell();
+
+  const handleMenuClick = () => {
+    if (onOpenMenu) onOpenMenu();
+    else openDrawer();
+  };
+
   const handleConnectClassroom = () => {
-    // Mengarahkan ke endpoint OAuth Google di backend
     window.location.href = `${API_BASE_URL}/api/auth/google`;
   };
 
   return (
-    <header className="h-16 bg-[#0b0d17]/80 backdrop-blur-md border-b border-slate-800/80 px-6 flex items-center justify-between sticky top-0 z-10 transition-colors">
-      {/* Title */}
-      <h2 className="text-xl font-bold text-white tracking-tight">
-        {title}
-      </h2>
+    <header className="min-h-16 pt-[env(safe-area-inset-top)] bg-[#0b0d17]/85 backdrop-blur-md border-b border-slate-800/80 px-4 sm:px-6 flex items-center justify-between gap-3 sticky top-0 z-30 transition-colors">
+      {/* Hamburger (HP) + Title */}
+      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <button
+          type="button"
+          onClick={handleMenuClick}
+          className="lg:hidden p-2 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-800/90 text-slate-100 shrink-0 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+          aria-label="Buka menu navigasi"
+          title="Buka menu navigasi"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <h2 className="text-base sm:text-xl font-bold text-white tracking-tight truncate">
+          {title}
+        </h2>
+      </div>
 
       {/* Actions */}
-      <div className="flex items-center gap-3 md:gap-4">
-        {/* Tombol Hubungkan Google Classroom */}
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-4 shrink-0">
         <button
+          type="button"
           onClick={handleConnectClassroom}
-          className="px-3 py-2 bg-slate-900 border border-slate-800 hover:border-emerald-500/60 hover:bg-slate-800/80 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-2 transition-all shadow-sm"
+          className="px-2.5 sm:px-3 py-2 bg-slate-900 border border-slate-800 hover:border-emerald-500/60 hover:bg-slate-800/80 rounded-xl text-xs font-semibold text-slate-200 flex items-center gap-2 transition-all shadow-sm active:scale-95"
           title="Hubungkan dengan Akun Google Classroom"
         >
-          {/* Logo SVG Google */}
           <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
             <path
               fill="#4285F4"
@@ -49,11 +72,13 @@ export default function Header({ title }: { title: string }) {
           <span className="hidden sm:inline">Hubungkan Classroom</span>
         </button>
 
-        {/* Notification Button */}
-        <button className="p-2.5 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-xl relative transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-violet-500/40">
+        <button
+          type="button"
+          className="p-2.5 text-slate-400 hover:text-white hover:bg-slate-800/80 rounded-xl relative transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-violet-500/40"
+          aria-label="Notifikasi"
+        >
           <Bell className="w-5 h-5" />
-          {/* Notification Indicator Dot */}
-          <span className="w-2.5 h-2.5 bg-rose-500 rounded-full absolute top-2 right-2 ring-2 ring-[#0b0d17]"></span>
+          <span className="w-2.5 h-2.5 bg-rose-500 rounded-full absolute top-2 right-2 ring-2 ring-[#0b0d17]" />
         </button>
       </div>
     </header>

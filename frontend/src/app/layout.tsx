@@ -1,13 +1,19 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Sidebar from "../components/Sidebar";
+import AppShell from "../components/AppShell";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "TeachFlow AI - Platform AI Automation Guru",
-  description: "Membantu guru mengelola pekerjaan sehari-hari secara otomatis dan efisien",
+  description:
+    "Membantu guru mengelola pekerjaan sehari-hari secara otomatis dan efisien",
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b0d17",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -16,14 +22,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id">
-      <body className={`${inter.className} bg-slate-50 text-slate-900 antialiased`}>
-        <div className="flex min-h-screen">
-          <Sidebar />
-          <main className="flex-1 flex flex-col">
-            {children}
-          </main>
-        </div>
+    <html lang="id" className="dark">
+      <body
+        className={`${inter.className} bg-[#0b0d17] text-slate-100 antialiased overflow-x-hidden`}
+      >
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
