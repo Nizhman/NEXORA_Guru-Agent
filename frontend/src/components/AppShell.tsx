@@ -124,18 +124,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        {/* Mobile Backdrop */}
+        {/* Mobile Backdrop tanpa warna gelap/strip */}
         <div
           onClick={closeDrawer}
           aria-hidden={!mobileOpen}
-          className={`fixed inset-0 z-40 lg:hidden bg-black/50 transition-opacity duration-300 ${
+          className={`fixed inset-0 z-40 lg:hidden bg-transparent transition-opacity duration-300 ${
             mobileOpen
               ? "opacity-100 pointer-events-auto"
               : "opacity-0 pointer-events-none"
           }`}
         />
 
-        {/* Mobile Slide-Over Drawer (tanpa strip/border berlebih di kanan) */}
+        {/* Mobile Drawer penuh tanpa strip/border kanan */}
         <aside
           role="dialog"
           aria-modal="true"
@@ -160,7 +160,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             }
           }}
         >
-          {/* Tombol X bersih di kanan atas */}
+          {/* Tombol X di kanan atas */}
           <div className="pointer-events-none sticky top-0 z-20 flex justify-end px-4 pt-4 pb-2 bg-gradient-to-b from-[#0f111a] via-[#0f111a]/80 to-transparent">
             <button
               ref={closeBtnRef}
