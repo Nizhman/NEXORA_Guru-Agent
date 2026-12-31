@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Header from "../../components/Header";
+import { useLanguage } from "../../components/LanguageProvider";
 import {
   Sparkles,
   FileCheck,
@@ -20,6 +21,9 @@ const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 export default function GradingAssistantPage() {
+  const { lang } = useLanguage();
+  const isId = lang === "id";
+
   const [mode, setMode] = useState<"evaluate" | "extract">("evaluate");
   const [rubric, setRubric] = useState("");
   const [sheetUrl, setSheetUrl] = useState("");
@@ -48,8 +52,8 @@ export default function GradingAssistantPage() {
             rawKey.length > 10
               ? `${rawKey.slice(0, 6)}...${rawKey.slice(-4)}`
               : rawKey
-              ? "***"
-              : "Belum Terpasang";
+                ? "***"
+                : "";
 
           setAiMeta({
             model_used: data.GEMINI_MODEL || "gemini-2.5-flash",
@@ -57,7 +61,7 @@ export default function GradingAssistantPage() {
             source: "settings",
           });
         }
-      } catch (err) {
+      } catch {
         // Abaikan jika backend belum siap
       }
     };
@@ -79,7 +83,11 @@ export default function GradingAssistantPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (files.length === 0) {
-      alert("Harap unggah minimal 1 lembar jawaban siswa.");
+      alert(
+        isId
+          ? "Harap unggah minimal 1 lembar jawaban siswa."
+          : "Please upload at least 1 student answer sheet."
+      );
       return;
     }
 
@@ -93,6 +101,7 @@ export default function GradingAssistantPage() {
       formData.append("rubric", rubric);
       formData.append("create_new_sheet", String(createNewSheet));
       formData.append("sheet_url", sheetUrl);
+      formData.append("language", lang);
 
       files.forEach((file) => {
         formData.append("files", file);
@@ -116,14 +125,24 @@ export default function GradingAssistantPage() {
           });
         }
       } else {
-        alert(data.detail || "Gagal memproses penilaian.");
+        alert(
+          data.detail ||
+            (isId ? "Gagal memproses penilaian." : "Failed to process grading.")
+        );
       }
-    } catch (err) {
-      alert("Terjadi kesalahan koneksi ke backend FastAPI.");
+    } catch {
+      alert(
+        isId
+          ? "Terjadi kesalahan koneksi ke backend FastAPI."
+          : "Connection error to the FastAPI backend."
+      );
     } finally {
       setLoading(false);
     }
   };
+
+  const displayApiKey =
+    aiMeta?.api_key_preview || (isId ? "Belum Terpasang" : "Not Configured");
 
   return (
     <div className="relative flex-1 min-h-screen w-full overflow-x-hidden bg-[#09090b] text-slate-100 font-sans pb-10 sm:pb-12">
@@ -133,7 +152,7 @@ export default function GradingAssistantPage() {
       </div>
 
       <div className="relative">
-        <Header title="Asisten Penilaian" />
+        <Header titleKey="grading" />
 
         <div className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1400px] mx-auto">
           {/* BARIS STATUS KONFIGURASI AI */}
@@ -141,14 +160,20 @@ export default function GradingAssistantPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-6 py-3 bg-[#12121a]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl text-xs">
               <span className="text-slate-400">
                 {aiMeta.source === "executed"
-                  ? "✓ Dieksekusi menggunakan konfigurasi aktif:"
-                  : "Konfigurasi Settings terdeteksi:"}
+                  ? isId
+                    ? "✓ Dieksekusi menggunakan konfigurasi aktif:"
+                    : "✓ Executed using active configuration:"
+                  : isId
+                    ? "Konfigurasi Settings terdeteksi:"
+                    : "Detected Settings configuration:"}
               </span>
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 w-full sm:w-auto">
                 <Cpu className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-                <span className="break-all">Model: {aiMeta.model_used}</span>
+                <span className="break-all">
+                  {isId ? "Model" : "Model"}: {aiMeta.model_used}
+                </span>
                 <span className="text-slate-600 hidden sm:inline">|</span>
-                <span className="break-all">API Key: {aiMeta.api_key_preview}</span>
+                <span className="break-all">API Key: {displayApiKey}</span>
               </div>
             </div>
           )}
@@ -175,10 +200,14 @@ export default function GradingAssistantPage() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm text-slate-100">
-                    Opsi 1: AI Koreksi & Analisis Otomatis
+                    {isId
+                      ? "Opsi 1: AI Koreksi & Analisis Otomatis"
+                      : "Option 1: AI Auto-Grading & Analysis"}
                   </h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    AI membaca lembar jawaban siswa, mengevaluasi berdasarkan rubrik, memberikan nilai, dan membuat analisis ringkas.
+                    {isId
+                      ? "AI membaca lembar jawaban siswa, mengevaluasi berdasarkan rubrik, memberikan nilai, dan membuat analisis ringkas."
+                      : "AI reads student answer sheets, evaluates based on your rubric, assigns scores, and provides concise feedback."}
                   </p>
                 </div>
               </div>
@@ -204,10 +233,14 @@ export default function GradingAssistantPage() {
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-bold text-sm text-slate-100">
-                    Opsi 2: Ekstrak Nilai Fisik (OCR Only)
+                    {isId
+                      ? "Opsi 2: Ekstrak Nilai Fisik (OCR Only)"
+                      : "Option 2: Extract Physical Scores (OCR Only)"}
                   </h3>
                   <p className="text-xs text-slate-400 mt-1 leading-relaxed">
-                    Kertas ujian sudah dinilai manual. AI membaca Nama & Nilai dari berkas untuk direkap ke Google Sheets.
+                    {isId
+                      ? "Kertas ujian sudah dinilai manual. AI membaca Nama & Nilai dari berkas untuk direkap ke Google Sheets."
+                      : "Exam papers are already graded manually. AI reads student names & scores to sync into Google Sheets."}
                   </p>
                 </div>
               </div>
@@ -221,14 +254,20 @@ export default function GradingAssistantPage() {
                 {mode === "evaluate" && (
                   <div className="space-y-2">
                     <label className="block text-xs font-semibold text-slate-300">
-                      Kunci Jawaban & Rubrik Penilaian
+                      {isId
+                        ? "Kunci Jawaban & Rubrik Penilaian"
+                        : "Answer Key & Grading Rubric"}
                     </label>
                     <textarea
                       value={rubric}
                       onChange={(e) => setRubric(e.target.value)}
                       rows={3}
                       className="w-full p-3 text-xs bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:border-indigo-500 outline-none leading-relaxed"
-                      placeholder="Contoh: Soal 1: Fungsi print() (poin 20)..."
+                      placeholder={
+                        isId
+                          ? "Contoh: Soal 1: Fungsi print() (poin 20)..."
+                          : "Example: Question 1: print() function (20 pts)..."
+                      }
                       required
                     />
                   </div>
@@ -238,7 +277,11 @@ export default function GradingAssistantPage() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
                       <FileSpreadsheet className="w-4 h-4 text-emerald-400 shrink-0" />
-                      <span>Destinasi Google Sheets</span>
+                      <span>
+                        {isId
+                          ? "Destinasi Google Sheets"
+                          : "Google Sheets Destination"}
+                      </span>
                     </div>
                     <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
                       <input
@@ -247,7 +290,11 @@ export default function GradingAssistantPage() {
                         onChange={(e) => setCreateNewSheet(e.target.checked)}
                         className="rounded border-white/20 bg-white/5 text-emerald-500 shrink-0"
                       />
-                      <span>Buat Sheet Baru Otomatis</span>
+                      <span>
+                        {isId
+                          ? "Buat Sheet Baru Otomatis"
+                          : "Auto-Create New Sheet"}
+                      </span>
                     </label>
                   </div>
 
@@ -256,7 +303,11 @@ export default function GradingAssistantPage() {
                       type="text"
                       value={sheetUrl}
                       onChange={(e) => setSheetUrl(e.target.value)}
-                      placeholder="Masukkan URL / ID Google Sheet yang sudah ada"
+                      placeholder={
+                        isId
+                          ? "Masukkan URL / ID Google Sheet yang sudah ada"
+                          : "Enter an existing Google Sheet URL or ID"
+                      }
                       className="w-full px-3 py-2 text-xs bg-white/[0.04] border border-white/10 rounded-lg text-white outline-none"
                     />
                   )}
@@ -264,7 +315,9 @@ export default function GradingAssistantPage() {
 
                 <div className="space-y-2">
                   <label className="block text-xs font-semibold text-slate-300">
-                    Upload Foto / PDF Lembar Jawaban Siswa
+                    {isId
+                      ? "Upload Foto / PDF Lembar Jawaban Siswa"
+                      : "Upload Student Answer Sheet Photos / PDFs"}
                   </label>
                   <div className="relative border-2 border-dashed border-white/15 rounded-2xl p-5 sm:p-6 text-center hover:border-indigo-500/50 transition-colors bg-white/[0.01]">
                     <input
@@ -277,10 +330,14 @@ export default function GradingAssistantPage() {
                     <div className="space-y-2 pointer-events-none">
                       <Upload className="w-7 h-7 sm:w-8 sm:h-8 text-slate-400 mx-auto" />
                       <p className="text-xs font-semibold text-slate-300">
-                        Klik atau seret banyak berkas ke sini
+                        {isId
+                          ? "Klik atau seret banyak berkas ke sini"
+                          : "Click or drag multiple files here"}
                       </p>
                       <p className="text-[11px] text-slate-500">
-                        Mendukung format gambar (JPG/PNG) atau PDF multi-halaman
+                        {isId
+                          ? "Mendukung format gambar (JPG/PNG) atau PDF multi-halaman"
+                          : "Supports image formats (JPG/PNG) or multi-page PDFs"}
                       </p>
                     </div>
                   </div>
@@ -316,12 +373,20 @@ export default function GradingAssistantPage() {
                   {loading ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      <span>Menganalisis Berkas & Sinkronisasi Sheets...</span>
+                      <span>
+                        {isId
+                          ? "Menganalisis Berkas & Sinkronisasi Sheets..."
+                          : "Analyzing Files & Syncing Sheets..."}
+                      </span>
                     </>
                   ) : (
                     <>
                       <Sparkles className="w-4 h-4 shrink-0" />
-                      <span>Mulai Proses Batch ({files.length} Berkas)</span>
+                      <span>
+                        {isId
+                          ? `Mulai Proses Batch (${files.length} Berkas)`
+                          : `Start Batch Process (${files.length} Files)`}
+                      </span>
                     </>
                   )}
                 </button>
@@ -335,7 +400,11 @@ export default function GradingAssistantPage() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h3 className="font-bold text-sm text-slate-100 flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Hasil Analisis & Rekap Nilai</span>
+                  <span>
+                    {isId
+                      ? "Hasil Analisis & Rekap Nilai"
+                      : "Analysis Results & Score Recap"}
+                  </span>
                 </h3>
 
                 {spreadsheetInfo?.spreadsheet_url && (
@@ -346,7 +415,11 @@ export default function GradingAssistantPage() {
                     className="w-full sm:w-auto justify-center px-3 py-2 sm:py-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 rounded-xl text-emerald-300 text-xs font-semibold flex items-center gap-1.5 transition-all"
                   >
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
-                    <span>Buka Google Sheets Rekap</span>
+                    <span>
+                      {isId
+                        ? "Buka Google Sheets Rekap"
+                        : "Open Recap Google Sheet"}
+                    </span>
                   </a>
                 )}
               </div>
@@ -356,17 +429,27 @@ export default function GradingAssistantPage() {
                   <thead className="bg-white/5 text-slate-200 font-semibold border-b border-white/10">
                     <tr>
                       <th className="p-2.5 sm:p-3 whitespace-nowrap">No</th>
-                      <th className="p-2.5 sm:p-3 whitespace-nowrap">Nama Siswa</th>
-                      <th className="p-2.5 sm:p-3 whitespace-nowrap">Nilai</th>
+                      <th className="p-2.5 sm:p-3 whitespace-nowrap">
+                        {isId ? "Nama Siswa" : "Student Name"}
+                      </th>
+                      <th className="p-2.5 sm:p-3 whitespace-nowrap">
+                        {isId ? "Nilai" : "Score"}
+                      </th>
                       {mode === "evaluate" && (
-                        <th className="p-2.5 sm:p-3 min-w-[220px]">Analisis / Feedback AI</th>
+                        <th className="p-2.5 sm:p-3 min-w-[220px]">
+                          {isId
+                            ? "Analisis / Feedback AI"
+                            : "AI Analysis / Feedback"}
+                        </th>
                       )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-white/5">
                     {results.map((item, index) => (
                       <tr key={index} className="hover:bg-white/[0.02] align-top">
-                        <td className="p-2.5 sm:p-3 whitespace-nowrap">{index + 1}</td>
+                        <td className="p-2.5 sm:p-3 whitespace-nowrap">
+                          {index + 1}
+                        </td>
                         <td className="p-2.5 sm:p-3 font-semibold text-white whitespace-nowrap">
                           {item.student_name}
                         </td>

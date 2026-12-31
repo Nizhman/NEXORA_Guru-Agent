@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Header from "../../components/Header";
+import { useLanguage } from "../../components/LanguageProvider";
 import {
   Sparkles,
   Presentation,
@@ -24,6 +25,9 @@ const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 export default function PptPromptGeneratorPage() {
+  const { lang, t } = useLanguage();
+  const isId = lang === "id";
+
   const [inputMode, setInputMode] = useState<"manual" | "upload">("manual");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -59,8 +63,8 @@ export default function PptPromptGeneratorPage() {
             rawKey.length > 10
               ? `${rawKey.slice(0, 6)}...${rawKey.slice(-4)}`
               : rawKey
-              ? "***"
-              : "Belum Terpasang";
+                ? "***"
+                : "";
 
           setAiMeta({
             model_used: data.GEMINI_MODEL || "gemini-2.5-flash",
@@ -80,15 +84,26 @@ export default function PptPromptGeneratorPage() {
   const handleGenerate = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const parsedSlideCount = Math.max(3, parseInt(form.slideCount || "10", 10) || 10);
-    const audienceLabel = form.audience.trim() || "Mahasiswa / Peserta Kelas";
+    const parsedSlideCount = Math.max(
+      3,
+      parseInt(form.slideCount || "10", 10) || 10
+    );
+    const audienceLabel =
+      form.audience.trim() ||
+      (isId ? "Mahasiswa / Peserta Kelas" : "University Students / Class");
     const styleLabel =
-      form.style.trim() || "Akademik, terstruktur, visual & mudah dipahami";
+      form.style.trim() ||
+      (isId
+        ? "Akademik, terstruktur, visual & mudah dipahami"
+        : "Academic, structured, visual & easy to follow");
 
     // MODE 1: INPUT MANUAL
     if (inputMode === "manual") {
       setAiExtractedSummary("");
-      const promptTemplate = `Bertindaklah sebagai seorang Dosen/Pengajar ahli dan Desainer Presentasi Akademik. 
+      const lastContentSlide = Math.max(3, parsedSlideCount - 2);
+
+      const promptTemplate = isId
+        ? `Bertindaklah sebagai seorang Dosen/Pengajar ahli dan Desainer Presentasi Akademik. 
 Buatkan kerangka dan materi slide presentasi (PowerPoint/PPT) yang komprehensif, terstruktur, dan menarik berdasarkan sumber materi/RPS yang saya unggah serta detail berikut:
 
 📌 **IDENTITAS PERKULIAHAN**
@@ -111,8 +126,33 @@ Untuk setiap slide (dari Slide 1 hingga Slide ${parsedSlideCount}), tuliskan den
 Pastikan alur materi dimulai dari:
 - Slide 1: Judul Topik & Tujuan Pembelajaran (CPMK/Sub-CPMK)
 - Slide 2: Apersepsi / Studi Kasus Pengantar
-- Slide 3 s.d. ${Math.max(3, parsedSlideCount - 2)}: Pembahasan Inti Bahan Kajian secara bertahap
-- 2 Slide Terakhir: Rangkuman / Kesimpulan & Pertanyaan Diskusi / Kuis Singkat untuk Mahasiswa.`;
+- Slide 3 s.d. ${lastContentSlide}: Pembahasan Inti Bahan Kajian secara bertahap
+- 2 Slide Terakhir: Rangkuman / Kesimpulan & Pertanyaan Diskusi / Kuis Singkat untuk Mahasiswa.`
+        : `Act as an expert lecturer and academic presentation designer.
+Create a comprehensive, structured, and engaging PowerPoint/PPT outline and slide deck based on the course materials/syllabus details below:
+
+📌 **COURSE IDENTITY**
+- Course / Subject: ${form.courseName}
+- Topic / Title: ${form.topic}
+- Target Audience: ${audienceLabel}
+- Slide Count: Around ${parsedSlideCount} slides
+- Tone & Visual Style: ${styleLabel}
+
+📚 **CORE MATERIALS & TOPICS TO COVER**
+${form.materials}
+
+📋 **PER-SLIDE OUTPUT INSTRUCTIONS**
+For every slide (Slide 1 to Slide ${parsedSlideCount}), use this format:
+1. **Slide Title** (concise, clear, and engaging)
+2. **Key Slide Points** (short, scannable bullet points—avoid dense paragraphs)
+3. **Visual / Diagram / Illustration Suggestion** (describe charts, tables, architecture flows, or icons)
+4. **Speaker Notes** (clear narrative notes to deliver in class)
+
+Follow this flow:
+- Slide 1: Topic Title & Learning Objectives
+- Slide 2: Warm-up / Introductory Case Study
+- Slides 3 to ${lastContentSlide}: Step-by-step core concepts
+- Final 2 Slides: Summary / Conclusion & Discussion Questions / Quick Quiz.`;
 
       setGeneratedPrompt(promptTemplate);
       return;
@@ -120,7 +160,11 @@ Pastikan alur materi dimulai dari:
 
     // MODE 2: UPLOAD DOKUMEN & ANALISIS AI
     if (!uploadedFile) {
-      alert("Silakan unggah dokumen materi atau RPS (PDF/DOCX/TXT) terlebih dahulu.");
+      alert(
+        isId
+          ? "Silakan unggah dokumen materi atau RPS (PDF/DOCX/TXT) terlebih dahulu."
+          : "Please upload a syllabus or course material document (PDF/DOCX/TXT) first."
+      );
       return;
     }
 
@@ -132,6 +176,7 @@ Pastikan alur materi dimulai dari:
       formData.append("slide_count", String(parsedSlideCount));
       formData.append("audience", audienceLabel);
       formData.append("style", styleLabel);
+      formData.append("language", lang);
       formData.append("file", uploadedFile);
 
       const res = await fetch(`${API_BASE_URL}/ai/analyze-ppt-material`, {
@@ -141,7 +186,12 @@ Pastikan alur materi dimulai dari:
 
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.detail || "Gagal menganalisis dokumen materi.");
+        throw new Error(
+          errData.detail ||
+            (isId
+              ? "Gagal menganalisis dokumen materi."
+              : "Failed to analyze course material document.")
+        );
       }
 
       const data = await res.json();
@@ -159,7 +209,9 @@ Pastikan alur materi dimulai dari:
       const message =
         err instanceof Error
           ? err.message
-          : "Terjadi kesalahan saat menganalisis dokumen dengan AI.";
+          : isId
+            ? "Terjadi kesalahan saat menganalisis dokumen dengan AI."
+            : "An error occurred while analyzing the document with AI.";
       alert(message);
     } finally {
       setIsAnalyzing(false);
@@ -173,13 +225,24 @@ Pastikan alur materi dimulai dari:
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {
-      alert("Gagal menyalin prompt ke clipboard.");
+      alert(
+        isId
+          ? "Gagal menyalin prompt ke clipboard."
+          : "Failed to copy prompt to clipboard."
+      );
     }
   };
 
   const handleOpenNotebookLM = () => {
-    window.open("https://notebooklm.google.com/", "_blank", "noopener,noreferrer");
+    window.open(
+      "https://notebooklm.google.com/",
+      "_blank",
+      "noopener,noreferrer"
+    );
   };
+
+  const displayApiKey =
+    aiMeta?.api_key_preview || (isId ? "Belum Terpasang" : "Not Configured");
 
   return (
     <div className="relative flex-1 min-h-screen w-full overflow-x-hidden bg-[#09090b] text-slate-100 font-sans pb-10 sm:pb-12">
@@ -190,7 +253,7 @@ Pastikan alur materi dimulai dari:
       </div>
 
       <div className="relative">
-        <Header title="Buat Presentasi" />
+        <Header titleKey="presentation" />
 
         <div className="p-4 sm:p-6 space-y-5 sm:space-y-6 max-w-[1440px] mx-auto">
           {/* BARIS STATUS KONFIGURASI AI */}
@@ -198,14 +261,18 @@ Pastikan alur materi dimulai dari:
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-6 py-3 bg-[#12121a]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl text-xs">
               <span className="text-slate-400">
                 {aiMeta.source === "executed"
-                  ? "✓ Dieksekusi menggunakan konfigurasi aktif:"
-                  : "Konfigurasi Settings terdeteksi:"}
+                  ? isId
+                    ? "✓ Dieksekusi menggunakan konfigurasi aktif:"
+                    : "✓ Executed using active configuration:"
+                  : isId
+                    ? "Konfigurasi Settings terdeteksi:"
+                    : "Detected Settings configuration:"}
               </span>
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 w-full sm:w-auto">
                 <Cpu className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                 <span className="break-all">Model: {aiMeta.model_used}</span>
                 <span className="text-slate-600 hidden sm:inline">|</span>
-                <span className="break-all">API Key: {aiMeta.api_key_preview}</span>
+                <span className="break-all">API Key: {displayApiKey}</span>
               </div>
             </div>
           )}
@@ -218,9 +285,11 @@ Pastikan alur materi dimulai dari:
                   <Presentation className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-white text-sm">Konfigurasi Materi PPT</h3>
+                  <h3 className="font-bold text-white text-sm">
+                    {t("pptConfigTitle")}
+                  </h3>
                   <p className="text-xs text-slate-400">
-                    Pilih input manual atau unggah dokumen RPS/Modul untuk dianalisis AI
+                    {t("pptConfigSubtitle")}
                   </p>
                 </div>
               </div>
@@ -228,13 +297,19 @@ Pastikan alur materi dimulai dari:
               <form onSubmit={handleGenerate} className="space-y-4">
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Nama Mata Kuliah / Pelajaran
+                    {t("courseName")}
                   </label>
                   <input
                     type="text"
                     value={form.courseName}
-                    onChange={(e) => setForm({ ...form, courseName: e.target.value })}
-                    placeholder="Contoh: Sistem Informasi Kota Cerdas"
+                    onChange={(e) =>
+                      setForm({ ...form, courseName: e.target.value })
+                    }
+                    placeholder={
+                      isId
+                        ? "Contoh: Sistem Informasi Kota Cerdas"
+                        : "Example: Smart City Information Systems"
+                    }
                     className="w-full px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition-all"
                     required
                   />
@@ -242,13 +317,19 @@ Pastikan alur materi dimulai dari:
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Topik / Judul Presentasi
+                    {t("topicTitle")}
                   </label>
                   <input
                     type="text"
                     value={form.topic}
-                    onChange={(e) => setForm({ ...form, topic: e.target.value })}
-                    placeholder="Contoh: Pengenalan Arsitektur REST API & JSON"
+                    onChange={(e) =>
+                      setForm({ ...form, topic: e.target.value })
+                    }
+                    placeholder={
+                      isId
+                        ? "Contoh: Pengenalan Arsitektur REST API & JSON"
+                        : "Example: Introduction to REST API & JSON Architecture"
+                    }
                     className="w-full px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition-all"
                     required
                   />
@@ -257,7 +338,7 @@ Pastikan alur materi dimulai dari:
                 {/* TAB SWITCHER: INPUT MANUAL VS UPLOAD DOKUMEN */}
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-2">
-                    Sumber Rincian Materi
+                    {t("materialSource")}
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 bg-black/40 border border-white/10 rounded-xl mb-3">
                     <button
@@ -270,7 +351,7 @@ Pastikan alur materi dimulai dari:
                       }`}
                     >
                       <Edit3 className="w-3.5 h-3.5 shrink-0" />
-                      <span>Input Manual</span>
+                      <span>{t("manualInput")}</span>
                     </button>
                     <button
                       type="button"
@@ -282,7 +363,7 @@ Pastikan alur materi dimulai dari:
                       }`}
                     >
                       <Upload className="w-3.5 h-3.5 shrink-0" />
-                      <span>Upload Dokumen (AI)</span>
+                      <span>{t("uploadDoc")}</span>
                     </button>
                   </div>
 
@@ -291,9 +372,13 @@ Pastikan alur materi dimulai dari:
                     <textarea
                       rows={5}
                       value={form.materials}
-                      onChange={(e) => setForm({ ...form, materials: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, materials: e.target.value })
+                      }
                       placeholder={
-                        "- Konsep dasar arsitektur Client-Server dan protokol HTTP\n- Prinsip RESTful API (Stateless, Resource-based URL, HTTP Methods)\n- Struktur format pertukaran data JSON dan perbandingannya dengan XML\n- Studi kasus implementasi API pada layanan publik Smart City"
+                        isId
+                          ? "- Konsep dasar arsitektur Client-Server dan protokol HTTP\n- Prinsip RESTful API (Stateless, Resource-based URL, HTTP Methods)\n- Struktur format pertukaran data JSON dan perbandingannya dengan XML\n- Studi kasus implementasi API pada layanan publik Smart City"
+                          : "- Client-Server architecture basics and HTTP protocol\n- RESTful API principles (Stateless, Resource-based URLs, HTTP Methods)\n- JSON data format structure vs XML\n- Smart City public service API case studies"
                       }
                       className="w-full px-3.5 py-2.5 text-xs leading-relaxed bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition-all resize-y"
                       required
@@ -304,10 +389,14 @@ Pastikan alur materi dimulai dari:
                         <label className="flex flex-col items-center justify-center p-5 sm:p-6 border-2 border-dashed border-white/15 hover:border-indigo-500/60 rounded-xl bg-white/[0.02] hover:bg-white/[0.04] cursor-pointer transition-all text-center">
                           <Upload className="w-7 h-7 text-indigo-400 mb-2" />
                           <span className="text-xs font-semibold text-slate-200">
-                            Klik untuk unggah Dokumen RPS / Modul Ajar
+                            {isId
+                              ? "Klik untuk unggah Dokumen RPS / Modul Ajar"
+                              : "Click to upload Syllabus / Teaching Module"}
                           </span>
                           <span className="text-[11px] text-slate-400 mt-1">
-                            Mendukung format .PDF, .DOCX, atau .TXT
+                            {isId
+                              ? "Mendukung format .PDF, .DOCX, atau .TXT"
+                              : "Supports .PDF, .DOCX, or .TXT"}
                           </span>
                           <input
                             type="file"
@@ -329,7 +418,10 @@ Pastikan alur materi dimulai dari:
                                 {uploadedFile.name}
                               </p>
                               <p className="text-[10px] text-slate-400">
-                                {(uploadedFile.size / 1024).toFixed(1)} KB — Siap dianalisis AI
+                                {(uploadedFile.size / 1024).toFixed(1)} KB —{" "}
+                                {isId
+                                  ? "Siap dianalisis AI"
+                                  : "Ready for AI analysis"}
                               </p>
                             </div>
                           </div>
@@ -337,14 +429,16 @@ Pastikan alur materi dimulai dari:
                             type="button"
                             onClick={() => setUploadedFile(null)}
                             className="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors shrink-0"
-                            title="Hapus file"
+                            title={isId ? "Hapus file" : "Remove file"}
                           >
                             <X className="w-4 h-4" />
                           </button>
                         </div>
                       )}
                       <p className="text-[11px] text-slate-400">
-                        AI akan otomatis membaca isi dokumen/tabel RPS Anda, mengekstrak bahan kajian yang relevan dengan topik, dan menyusun prompt PPT.
+                        {isId
+                          ? "AI akan otomatis membaca isi dokumen/tabel RPS Anda, mengekstrak bahan kajian yang relevan dengan topik, dan menyusun prompt PPT."
+                          : "AI will read your syllabus/document, extract relevant topics, and build a slide prompt automatically."}
                       </p>
                     </div>
                   )}
@@ -353,7 +447,7 @@ Pastikan alur materi dimulai dari:
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Target Jumlah Slide
+                      {t("slideCount")}
                     </label>
                     <input
                       type="number"
@@ -361,7 +455,9 @@ Pastikan alur materi dimulai dari:
                       max={40}
                       placeholder="10"
                       value={form.slideCount}
-                      onChange={(e) => setForm({ ...form, slideCount: e.target.value })}
+                      onChange={(e) =>
+                        setForm({ ...form, slideCount: e.target.value })
+                      }
                       className="w-full px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition-all [color-scheme:dark]"
                       required
                     />
@@ -369,13 +465,19 @@ Pastikan alur materi dimulai dari:
 
                   <div>
                     <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                      Target Audiens / Kelas
+                      {t("audience")}
                     </label>
                     <input
                       type="text"
                       value={form.audience}
-                      onChange={(e) => setForm({ ...form, audience: e.target.value })}
-                      placeholder="Contoh: Mahasiswa D4 / S1 Semester 5"
+                      onChange={(e) =>
+                        setForm({ ...form, audience: e.target.value })
+                      }
+                      placeholder={
+                        isId
+                          ? "Contoh: Mahasiswa D4 / S1 Semester 5"
+                          : "Example: Semester 5 Undergraduates"
+                      }
                       className="w-full px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition-all"
                       required
                     />
@@ -384,13 +486,19 @@ Pastikan alur materi dimulai dari:
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Gaya Penyampaian & Visual
+                    {t("deliveryStyle")}
                   </label>
                   <input
                     type="text"
                     value={form.style}
-                    onChange={(e) => setForm({ ...form, style: e.target.value })}
-                    placeholder="Contoh: Akademik, terstruktur, visual & mudah dipahami"
+                    onChange={(e) =>
+                      setForm({ ...form, style: e.target.value })
+                    }
+                    placeholder={
+                      isId
+                        ? "Contoh: Akademik, terstruktur, visual & mudah dipahami"
+                        : "Example: Academic, structured, visual & clear"
+                    }
                     className="w-full px-3.5 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition-all"
                   />
                 </div>
@@ -403,15 +511,21 @@ Pastikan alur materi dimulai dari:
                   {isAnalyzing ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                      <span>AI Sedang Menganalisis Dokumen...</span>
+                      <span>
+                        {isId
+                          ? "AI Sedang Menganalisis Dokumen..."
+                          : "AI is Analyzing Document..."}
+                      </span>
                     </>
                   ) : (
                     <>
                       <Wand2 className="w-4 h-4 shrink-0" />
                       <span>
                         {inputMode === "upload"
-                          ? "Analisis Dokumen & Buat Prompt"
-                          : "Generate Prompt PPT"}
+                          ? isId
+                            ? "Analisis Dokumen & Buat Prompt"
+                            : "Analyze Document & Build Prompt"
+                          : t("generatePrompt")}
                       </span>
                     </>
                   )}
@@ -425,9 +539,13 @@ Pastikan alur materi dimulai dari:
                 <div className="flex items-center gap-2.5 min-w-0">
                   <BookOpen className="w-5 h-5 text-indigo-400 shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="font-bold text-white text-sm">Hasil Prompt Siap Pakai</h3>
+                    <h3 className="font-bold text-white text-sm">
+                      {t("promptResultTitle")}
+                    </h3>
                     <p className="text-[11px] text-slate-400">
-                      Salin prompt di bawah lalu tempelkan ke NotebookLM resmi
+                      {isId
+                        ? "Salin prompt di bawah lalu tempelkan ke NotebookLM resmi"
+                        : "Copy the prompt below and paste it into official NotebookLM"}
                     </p>
                   </div>
                 </div>
@@ -447,12 +565,14 @@ Pastikan alur materi dimulai dari:
                       {copied ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                          <span>Prompt Tersalin!</span>
+                          <span>
+                            {isId ? "Prompt Tersalin!" : "Prompt Copied!"}
+                          </span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5 shrink-0" />
-                          <span>Salin Prompt</span>
+                          <span>{isId ? "Salin Prompt" : "Copy Prompt"}</span>
                         </>
                       )}
                     </button>
@@ -463,7 +583,7 @@ Pastikan alur materi dimulai dari:
                     onClick={handleOpenNotebookLM}
                     className="justify-center px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl shadow-lg shadow-emerald-600/20 flex items-center gap-1.5 transition-all active:scale-95"
                   >
-                    <span>Buka NotebookLM Resmi</span>
+                    <span>{t("openNotebookLM")}</span>
                     <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </button>
                 </div>
@@ -475,7 +595,11 @@ Pastikan alur materi dimulai dari:
                   <div className="p-3.5 sm:p-4 bg-purple-500/10 border border-purple-500/25 rounded-xl space-y-1.5">
                     <p className="text-xs font-bold text-purple-300 flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 shrink-0" />
-                      <span>Hasil Ekstraksi Bahan Kajian dari Dokumen:</span>
+                      <span>
+                        {isId
+                          ? "Hasil Ekstraksi Bahan Kajian dari Dokumen:"
+                          : "Extracted Course Materials from Document:"}
+                      </span>
                     </p>
                     <pre className="text-xs text-slate-200 whitespace-pre-wrap break-words font-sans leading-relaxed">
                       {aiExtractedSummary}
@@ -493,9 +617,25 @@ Pastikan alur materi dimulai dari:
                     <div className="p-3.5 bg-indigo-500/10 border border-indigo-500/20 rounded-xl text-xs text-indigo-300 flex items-start gap-2.5">
                       <Sparkles className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
                       <p className="leading-relaxed">
-                        <strong>Langkah Selanjutnya:</strong> Klik <strong>Salin Prompt</strong>, lalu tekan{" "}
-                        <strong>Buka NotebookLM Resmi</strong>. Buat notebook baru, unggah file{" "}
-                        <em>RPS / Modul Ajar</em> Anda sebagai sumber di NotebookLM, lalu tempelkan prompt di atas ke kolom chat.
+                        {isId ? (
+                          <>
+                            <strong>Langkah Selanjutnya:</strong> Klik{" "}
+                            <strong>Salin Prompt</strong>, lalu tekan{" "}
+                            <strong>Buka NotebookLM Resmi</strong>. Buat notebook
+                            baru, unggah file <em>RPS / Modul Ajar</em> Anda
+                            sebagai sumber di NotebookLM, lalu tempelkan prompt
+                            di atas ke kolom chat.
+                          </>
+                        ) : (
+                          <>
+                            <strong>Next Step:</strong> Click{" "}
+                            <strong>Copy Prompt</strong>, then open{" "}
+                            <strong>Open Official NotebookLM</strong>. Create a
+                            new notebook, upload your{" "}
+                            <em>syllabus / teaching module</em> as a source, and
+                            paste the prompt into the chat box.
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
@@ -506,10 +646,22 @@ Pastikan alur materi dimulai dari:
                     </div>
                     <div className="text-center max-w-sm px-4">
                       <p className="text-sm font-semibold text-slate-200">
-                        Belum Ada Prompt PPT yang Dibuat
+                        {t("emptyPromptTitle")}
                       </p>
                       <p className="text-xs text-slate-400 mt-1">
-                        Pilih mode <strong>Input Manual</strong> atau <strong>Upload Dokumen (AI)</strong> di sebelah kiri untuk mulai menyusun prompt.
+                        {isId ? (
+                          <>
+                            Pilih mode <strong>Input Manual</strong> atau{" "}
+                            <strong>Upload Dokumen (AI)</strong> di sebelah kiri
+                            untuk mulai menyusun prompt.
+                          </>
+                        ) : (
+                          <>
+                            Select <strong>Manual Input</strong> or{" "}
+                            <strong>Upload Document (AI)</strong> on the left to
+                            start building a prompt.
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>

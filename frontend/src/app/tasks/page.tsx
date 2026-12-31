@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, type ComponentProps } from "react";
 import Header from "../../components/Header";
+import { useLanguage } from "../../components/LanguageProvider";
 import TaskStats from "../../components/tasks/TaskStats";
 import TaskCard from "@/components/tasks/TaskCard";
 import CreateTaskModal from "../../components/tasks/CreateTaskModal";
@@ -34,6 +35,9 @@ interface CourseOption {
 }
 
 export default function TasksPage() {
+  const { lang } = useLanguage();
+  const isId = lang === "id";
+
   const [tasks, setTasks] = useState<ClassroomTask[]>([]);
   const [courses, setCourses] = useState<CourseOption[]>([]);
   const [selectedCourseFilter, setSelectedCourseFilter] = useState<string>("ALL");
@@ -49,7 +53,9 @@ export default function TasksPage() {
   }>({ title: "", className: "", deadline: "" });
 
   const [unsubmittedStudents, setUnsubmittedStudents] = useState<string[]>([]);
-  const [isLoadingUnsubmitted, setIsLoadingUnsubmitted] = useState<string | null>(null);
+  const [isLoadingUnsubmitted, setIsLoadingUnsubmitted] = useState<string | null>(
+    null
+  );
   const [isConnectedToClassroom, setIsConnectedToClassroom] = useState(false);
   const [hasAuthError, setHasAuthError] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -72,8 +78,8 @@ export default function TasksPage() {
             rawKey.length > 10
               ? `${rawKey.slice(0, 6)}...${rawKey.slice(-4)}`
               : rawKey
-              ? "***"
-              : "Belum Terpasang";
+                ? "***"
+                : "";
 
           setAiMeta({
             model_used: data.GEMINI_MODEL || "gemini-2.5-flash",
@@ -89,68 +95,76 @@ export default function TasksPage() {
   }, []);
 
   // Fungsi sinkronisasi data dari Google Classroom
-  const syncClassroomData = useCallback(async (token: string) => {
-    setIsLoadingTasks(true);
-    setHasAuthError(false);
-    setSyncError(null);
+  const syncClassroomData = useCallback(
+    async (token: string) => {
+      setIsLoadingTasks(true);
+      setHasAuthError(false);
+      setSyncError(null);
 
-    try {
-      const [coursesRes, courseworkRes] = await Promise.all([
-        fetch(`${API_BASE_URL}/api/classroom/courses`, {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-        fetch(`${API_BASE_URL}/api/classroom/coursework`, {
-          headers: { Authorization: `Bearer ${token}` },
-        }),
-      ]);
+      try {
+        const [coursesRes, courseworkRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/api/classroom/courses`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+          fetch(`${API_BASE_URL}/api/classroom/coursework`, {
+            headers: { Authorization: `Bearer ${token}` },
+          }),
+        ]);
 
-      // Jika token kedaluwarsa atau tidak valid (400 / 401)
-      if (
-        coursesRes.status === 400 ||
-        courseworkRes.status === 400 ||
-        coursesRes.status === 401
-      ) {
-        localStorage.removeItem("google_access_token");
-        setIsConnectedToClassroom(false);
-        setHasAuthError(true);
-        return;
-      }
+        if (
+          coursesRes.status === 400 ||
+          courseworkRes.status === 400 ||
+          coursesRes.status === 401
+        ) {
+          window.localStorage.removeItem("google_access_token");
+          setIsConnectedToClassroom(false);
+          setHasAuthError(true);
+          return;
+        }
 
-      if (coursesRes.ok) {
-        const coursesData = await coursesRes.json().catch(() => ({}));
-        setCourses(coursesData.courses || []);
-      } else {
-        setSyncError(`Gagal memuat daftar kelas (HTTP ${coursesRes.status}).`);
-      }
+        if (coursesRes.ok) {
+          const coursesData = await coursesRes.json().catch(() => ({}));
+          setCourses(coursesData.courses || []);
+        } else {
+          setSyncError(
+            isId
+              ? `Gagal memuat daftar kelas (HTTP ${coursesRes.status}).`
+              : `Failed to load classes (HTTP ${coursesRes.status}).`
+          );
+        }
 
-      if (courseworkRes.ok) {
-        const courseworkData = await courseworkRes.json().catch(() => ({}));
-        setTasks(courseworkData.tasks || []);
-      } else {
-        setSyncError((prev) =>
-          prev
-            ? `${prev} Gagal memuat daftar tugas (HTTP ${courseworkRes.status}).`
-            : `Gagal memuat daftar tugas (HTTP ${courseworkRes.status}).`
+        if (courseworkRes.ok) {
+          const courseworkData = await courseworkRes.json().catch(() => ({}));
+          setTasks(courseworkData.tasks || []);
+        } else {
+          const taskErr = isId
+            ? `Gagal memuat daftar tugas (HTTP ${courseworkRes.status}).`
+            : `Failed to load assignments (HTTP ${courseworkRes.status}).`;
+          setSyncError((prev) => (prev ? `${prev} ${taskErr}` : taskErr));
+        }
+      } catch (error) {
+        console.error("Gagal sinkronisasi data dari Classroom:", error);
+        setSyncError(
+          isId
+            ? "Tidak dapat terhubung ke server backend. Periksa koneksi jaringan atau status server."
+            : "Cannot connect to the backend server. Check your network connection or server status."
         );
+      } finally {
+        setIsLoadingTasks(false);
       }
-    } catch (error) {
-      console.error("Gagal sinkronisasi data dari Classroom:", error);
-      setSyncError(
-        "Tidak dapat terhubung ke server backend. Periksa koneksi jaringan atau status server."
-      );
-    } finally {
-      setIsLoadingTasks(false);
-    }
-  }, []);
+    },
+    [isId]
+  );
 
   useEffect(() => {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const urlToken = urlParams.get("access_token");
-      const activeToken = urlToken || localStorage.getItem("google_access_token");
+      const activeToken =
+        urlToken || window.localStorage.getItem("google_access_token");
 
       if (urlToken) {
-        localStorage.setItem("google_access_token", urlToken);
+        window.localStorage.setItem("google_access_token", urlToken);
         window.history.replaceState({}, document.title, window.location.pathname);
       }
 
@@ -167,7 +181,7 @@ export default function TasksPage() {
 
   const handleTaskCreated = (newTask: ClassroomTask) => {
     setTasks((prev) => [newTask, ...prev]);
-    const token = localStorage.getItem("google_access_token");
+    const token = window.localStorage.getItem("google_access_token");
     if (token) {
       syncClassroomData(token);
     }
@@ -183,7 +197,7 @@ export default function TasksPage() {
     if (task.courseId && task.courseworkId) {
       setIsLoadingUnsubmitted(task.id);
       try {
-        const token = localStorage.getItem("google_access_token");
+        const token = window.localStorage.getItem("google_access_token");
         if (!token) {
           setHasAuthError(true);
           setIsConnectedToClassroom(false);
@@ -200,7 +214,7 @@ export default function TasksPage() {
         );
 
         if (res.status === 401 || res.status === 400) {
-          localStorage.removeItem("google_access_token");
+          window.localStorage.removeItem("google_access_token");
           setIsConnectedToClassroom(false);
           setHasAuthError(true);
           return;
@@ -212,7 +226,10 @@ export default function TasksPage() {
           setIsUnsubmittedModalOpen(true);
         }
       } catch (error) {
-        console.error("Gagal mengambil daftar mahasiswa belum mengumpulkan:", error);
+        console.error(
+          "Gagal mengambil daftar mahasiswa belum mengumpulkan:",
+          error
+        );
       } finally {
         setIsLoadingUnsubmitted(null);
       }
@@ -233,34 +250,41 @@ export default function TasksPage() {
   const statsSourceTasks = isConnectedToClassroom ? tasks : [];
 
   const activeTasksCount = statsSourceTasks.filter(
-    (t) => t.status === "Aktif"
+    (item) => item.status === "Aktif" || item.status === "Active"
   ).length;
 
-  const needsGradingCount = statsSourceTasks.reduce((acc, t) => {
-    const submitted = Number(t.submittedCount ?? 0);
-    const graded = Number(t.gradedCount ?? 0);
+  const needsGradingCount = statsSourceTasks.reduce((acc, item) => {
+    const submitted = Number(item.submittedCount ?? 0);
+    const graded = Number(item.gradedCount ?? 0);
     return acc + Math.max(0, submitted - graded);
   }, 0);
 
   const gradedTasksCount = statsSourceTasks.reduce(
-    (acc, t) => acc + Number(t.gradedCount ?? 0),
+    (acc, item) => acc + Number(item.gradedCount ?? 0),
     0
   );
 
+  const displayApiKey =
+    aiMeta?.api_key_preview || (isId ? "Belum Terpasang" : "Not Configured");
+
   return (
     <div className="min-h-screen bg-[#0b0d17] text-slate-100 pb-12 font-sans">
-      <Header title="Manajemen Tugas" />
+      <Header titleKey="assignments" />
 
       <main className="px-6 mt-6 max-w-7xl mx-auto space-y-6">
         {/* BARIS STATUS KONFIGURASI AI */}
         {aiMeta && (
           <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3 bg-[#12121a]/90 backdrop-blur-xl border border-white/10 rounded-2xl shadow-xl text-xs">
-            <span className="text-slate-400">Konfigurasi AI Aktif (Settings):</span>
+            <span className="text-slate-400">
+              {isId
+                ? "Konfigurasi AI Aktif (Settings):"
+                : "Active AI Configuration (Settings):"}
+            </span>
             <div className="flex items-center gap-2 font-mono text-[11px] px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300">
               <Cpu className="w-3.5 h-3.5 text-indigo-400" />
               <span>Model: {aiMeta.model_used}</span>
               <span className="text-slate-600">|</span>
-              <span>API Key: {aiMeta.api_key_preview}</span>
+              <span>API Key: {displayApiKey}</span>
             </div>
           </div>
         )}
@@ -279,26 +303,38 @@ export default function TasksPage() {
             <div className="flex items-center gap-2.5">
               <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
               <span>
-                Sesi Google Classroom Anda telah kedaluwarsa atau belum terhubung. Silakan login kembali.
+                {isId
+                  ? "Sesi Google Classroom Anda telah kedaluwarsa atau belum terhubung. Silakan login kembali."
+                  : "Your Google Classroom session has expired or is not connected. Please sign in again."}
               </span>
             </div>
             <button
+              type="button"
               onClick={handleLoginGoogle}
               className="px-4 py-2 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-95 text-white font-semibold rounded-xl flex items-center gap-2 transition-all shadow-md shrink-0"
             >
               <LogIn className="w-4 h-4" />
-              <span>Hubungkan Google Classroom</span>
+              <span>
+                {isId
+                  ? "Hubungkan Google Classroom"
+                  : "Connect Google Classroom"}
+              </span>
             </button>
           </div>
         ) : isConnectedToClassroom ? (
           <div className="p-3 px-4 bg-emerald-500/10 border border-emerald-500/20 rounded-xl flex items-center justify-between text-xs text-emerald-400">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4" />
-              <span>Google Classroom Terhubung. Menampilkan tugas dari kelas mengajar Anda.</span>
+              <span>
+                {isId
+                  ? "Google Classroom Terhubung. Menampilkan tugas dari kelas mengajar Anda."
+                  : "Google Classroom Connected. Showing assignments from your teaching classes."}
+              </span>
             </div>
             <button
+              type="button"
               onClick={() => {
-                const token = localStorage.getItem("google_access_token");
+                const token = window.localStorage.getItem("google_access_token");
                 if (token) {
                   syncClassroomData(token);
                 } else {
@@ -312,23 +348,34 @@ export default function TasksPage() {
               <RefreshCw
                 className={`w-3.5 h-3.5 ${isLoadingTasks ? "animate-spin" : ""}`}
               />
-              <span>Sinkronkan</span>
+              <span>{isId ? "Sinkronkan" : "Sync"}</span>
             </button>
           </div>
         ) : (
           <div className="p-5 bg-[#12121a]/90 border border-white/10 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-300">
             <div>
-              <p className="font-bold text-sm text-white">Hubungkan dengan Google Classroom</p>
+              <p className="font-bold text-sm text-white">
+                {isId
+                  ? "Hubungkan dengan Google Classroom"
+                  : "Connect with Google Classroom"}
+              </p>
               <p className="text-slate-400 mt-0.5">
-                Sinkronkan daftar kelas, materi, dan tugas mengajar Anda secara real-time.
+                {isId
+                  ? "Sinkronkan daftar kelas, materi, dan tugas mengajar Anda secara real-time."
+                  : "Sync your classes, materials, and teaching assignments in real time."}
               </p>
             </div>
             <button
+              type="button"
               onClick={handleLoginGoogle}
               className="px-4 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:opacity-95 text-white font-semibold rounded-xl flex items-center gap-2 transition-all shadow-lg shrink-0"
             >
               <LogIn className="w-4 h-4" />
-              <span>Login Google Classroom</span>
+              <span>
+                {isId
+                  ? "Login Google Classroom"
+                  : "Google Classroom Sign-In"}
+              </span>
             </button>
           </div>
         )}
@@ -350,7 +397,9 @@ export default function TasksPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Cari judul tugas..."
+                placeholder={
+                  isId ? "Cari judul tugas..." : "Search assignment title..."
+                }
                 className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-900 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-violet-500 transition-all"
               />
             </div>
@@ -363,15 +412,20 @@ export default function TasksPage() {
                 onChange={(e) => setSelectedCourseFilter(e.target.value)}
                 className="w-full pl-10 pr-8 py-2.5 text-xs bg-slate-900 border border-slate-800 rounded-xl text-slate-200 focus:outline-none focus:border-violet-500 transition-all cursor-pointer appearance-none"
               >
-                <option value="ALL">Semua Kelas ({tasks.length})</option>
+                <option value="ALL">
+                  {isId
+                    ? `Semua Kelas (${tasks.length})`
+                    : `All Classes (${tasks.length})`}
+                </option>
                 {courses.map((course) => {
                   const countInCourse = tasks.filter(
-                    (t) => t.courseId === course.id
+                    (item) => item.courseId === course.id
                   ).length;
                   return (
                     <option key={course.id} value={course.id}>
-                      {course.name} {course.section ? `(${course.section})` : ""} —{" "}
-                      {countInCourse} Tugas
+                      {course.name}{" "}
+                      {course.section ? `(${course.section})` : ""} —{" "}
+                      {countInCourse} {isId ? "Tugas" : "Tasks"}
                     </option>
                   );
                 })}
@@ -380,11 +434,12 @@ export default function TasksPage() {
           </div>
 
           <button
+            type="button"
             onClick={() => setIsCreateModalOpen(true)}
             className="w-full md:w-auto px-4 py-2.5 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 shadow-lg shadow-violet-600/25 transition-all"
           >
             <Plus className="w-4 h-4" />
-            Buat Tugas Baru
+            <span>{isId ? "Buat Tugas Baru" : "Create New Assignment"}</span>
           </button>
         </div>
 
@@ -392,14 +447,22 @@ export default function TasksPage() {
         {isLoadingTasks ? (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400">
             <Loader2 className="w-8 h-8 animate-spin text-violet-500 mb-3" />
-            <p className="text-sm">Memuat daftar kelas & tugas dari Google Classroom...</p>
+            <p className="text-sm">
+              {isId
+                ? "Memuat daftar kelas & tugas dari Google Classroom..."
+                : "Loading classes & assignments from Google Classroom..."}
+            </p>
           </div>
         ) : filteredTasks.length === 0 ? (
           <div className="text-center py-16 bg-[#0f111a] border border-slate-800/80 rounded-2xl">
             <p className="text-sm text-slate-400">
               {isConnectedToClassroom
-                ? "Tidak ada tugas ditemukan untuk kelas atau pencarian ini."
-                : "Hubungkan Google Classroom terlebih dahulu untuk memuat daftar tugas."}
+                ? isId
+                  ? "Tidak ada tugas ditemukan untuk kelas atau pencarian ini."
+                  : "No assignments found for this class or search query."
+                : isId
+                  ? "Hubungkan Google Classroom terlebih dahulu untuk memuat daftar tugas."
+                  : "Connect Google Classroom first to load assignments."}
             </p>
           </div>
         ) : (
@@ -425,7 +488,11 @@ export default function TasksPage() {
                     ) : (
                       <Users className="w-3.5 h-3.5" />
                     )}
-                    <span>Lihat Belum Mengumpulkan</span>
+                    <span>
+                      {isId
+                        ? "Lihat Belum Mengumpulkan"
+                        : "View Unsubmitted"}
+                    </span>
                   </button>
                 </div>
               </div>

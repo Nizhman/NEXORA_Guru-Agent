@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Header from "../../components/Header";
+import { useLanguage } from "../../components/LanguageProvider";
 import {
   HelpCircle,
   Sparkles,
@@ -28,6 +29,9 @@ interface QuizQuestion {
 }
 
 export default function QuizGeneratorPage() {
+  const { lang } = useLanguage();
+  const isId = lang === "id";
+
   const [loading, setLoading] = useState(false);
   const [exportingGForm, setExportingGForm] = useState(false);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
@@ -55,8 +59,8 @@ export default function QuizGeneratorPage() {
             rawKey.length > 10
               ? `${rawKey.slice(0, 6)}...${rawKey.slice(-4)}`
               : rawKey
-              ? "***"
-              : "Belum Terpasang";
+                ? "***"
+                : "";
 
           setAiMeta({
             model_used: data.GEMINI_MODEL || "gemini-2.5-flash",
@@ -78,7 +82,11 @@ export default function QuizGeneratorPage() {
     const parsedCount = parseInt(count || "5", 10);
 
     if (isNaN(parsedCount) || parsedCount < 1) {
-      alert("Masukkan jumlah soal minimal 1.");
+      alert(
+        isId
+          ? "Masukkan jumlah soal minimal 1."
+          : "Enter at least 1 question."
+      );
       return;
     }
 
@@ -93,12 +101,12 @@ export default function QuizGeneratorPage() {
           subject,
           grade,
           count: parsedCount,
+          language: lang,
         }),
       });
 
       const data = await res.json();
       if (data.status === "success" && Array.isArray(data.questions)) {
-        // Cek apakah backend mengembalikan error di dalam item array
         if (data.questions.length === 1 && data.questions[0].error) {
           alert(data.questions[0].error);
           return;
@@ -106,7 +114,6 @@ export default function QuizGeneratorPage() {
 
         setQuestions(data.questions);
 
-        // Update indikator berdasarkan model & API key yang benar-benar dipakai saat eksekusi
         if (data.model_used || data.api_key_preview) {
           setAiMeta({
             model_used: data.model_used || "-",
@@ -115,10 +122,19 @@ export default function QuizGeneratorPage() {
           });
         }
       } else {
-        alert(data.detail || "Gagal menghasilkan kuis dari AI.");
+        alert(
+          data.detail ||
+            (isId
+              ? "Gagal menghasilkan kuis dari AI."
+              : "Failed to generate quiz from AI.")
+        );
       }
     } catch {
-      alert("Terjadi kesalahan koneksi ke backend FastAPI.");
+      alert(
+        isId
+          ? "Terjadi kesalahan koneksi ke backend FastAPI."
+          : "Connection error to the FastAPI backend."
+      );
     } finally {
       setLoading(false);
     }
@@ -130,21 +146,31 @@ export default function QuizGeneratorPage() {
       const res = await fetch(`${API_BASE_URL}/ai/quiz/export/docx`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, subject, grade, questions }),
+        body: JSON.stringify({ topic, subject, grade, questions, language: lang }),
       });
 
-      if (!res.ok) throw new Error("Gagal mengunduh dokumen Word.");
+      if (!res.ok) {
+        throw new Error(
+          isId ? "Gagal mengunduh dokumen Word." : "Failed to download Word file."
+        );
+      }
 
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const safeTopic = (topic || "Kuis_AI").trim().replace(/\s+/g, "_");
+      const safeTopic = (topic || (isId ? "Kuis_AI" : "AI_Quiz"))
+        .trim()
+        .replace(/\s+/g, "_");
       a.href = url;
-      a.download = `Kuis_${safeTopic}.docx`;
+      a.download = `${isId ? "Kuis" : "Quiz"}_${safeTopic}.docx`;
       a.click();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert("Gagal mengekspor kuis ke Word.");
+      alert(
+        isId
+          ? "Gagal mengekspor kuis ke Word."
+          : "Failed to export quiz to Word."
+      );
     }
   };
 
@@ -154,21 +180,29 @@ export default function QuizGeneratorPage() {
       const res = await fetch(`${API_BASE_URL}/ai/quiz/export/pdf`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, subject, grade, questions }),
+        body: JSON.stringify({ topic, subject, grade, questions, language: lang }),
       });
 
-      if (!res.ok) throw new Error("Gagal mengunduh PDF.");
+      if (!res.ok) {
+        throw new Error(
+          isId ? "Gagal mengunduh PDF." : "Failed to download PDF."
+        );
+      }
 
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const safeTopic = (topic || "Kuis_AI").trim().replace(/\s+/g, "_");
+      const safeTopic = (topic || (isId ? "Kuis_AI" : "AI_Quiz"))
+        .trim()
+        .replace(/\s+/g, "_");
       a.href = url;
-      a.download = `Kuis_${safeTopic}.pdf`;
+      a.download = `${isId ? "Kuis" : "Quiz"}_${safeTopic}.pdf`;
       a.click();
       window.URL.revokeObjectURL(url);
     } catch {
-      alert("Gagal mengekspor kuis ke PDF.");
+      alert(
+        isId ? "Gagal mengekspor kuis ke PDF." : "Failed to export quiz to PDF."
+      );
     }
   };
 
@@ -179,21 +213,32 @@ export default function QuizGeneratorPage() {
       const res = await fetch(`${API_BASE_URL}/ai/quiz/export/gform`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ topic, subject, grade, questions }),
+        body: JSON.stringify({ topic, subject, grade, questions, language: lang }),
       });
 
       const data = await res.json();
       if (data.status === "success" && data.editUrl) {
-        window.open(data.editUrl, "_blank");
+        window.open(data.editUrl, "_blank", "noopener,noreferrer");
       } else {
-        alert("Gagal membuat Google Form otomatis.");
+        alert(
+          isId
+            ? "Gagal membuat Google Form otomatis."
+            : "Failed to create Google Form automatically."
+        );
       }
     } catch {
-      alert("Terjadi kesalahan saat menghubungkan ke Google Forms Service.");
+      alert(
+        isId
+          ? "Terjadi kesalahan saat menghubungkan ke Google Forms Service."
+          : "An error occurred while connecting to Google Forms Service."
+      );
     } finally {
       setExportingGForm(false);
     }
   };
+
+  const displayApiKey =
+    aiMeta?.api_key_preview || (isId ? "Belum Terpasang" : "Not Configured");
 
   return (
     <div className="relative flex-1 min-h-screen w-full overflow-x-hidden bg-[#09090b] text-slate-100 font-sans pb-10 sm:pb-12">
@@ -205,7 +250,7 @@ export default function QuizGeneratorPage() {
       </div>
 
       <div className="relative">
-        <Header title="Generator Kuis" />
+        <Header titleKey="quiz" />
 
         <div className="p-4 sm:p-6 lg:p-8 space-y-5 sm:space-y-6 max-w-[1400px] mx-auto">
           {/* PANEL KONTROL & FORM INPUT */}
@@ -216,30 +261,41 @@ export default function QuizGeneratorPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/10 text-xs">
                   <span className="text-slate-400">
                     {aiMeta.source === "executed"
-                      ? "Dieksekusi menggunakan konfigurasi aktif:"
-                      : "Konfigurasi Settings terdeteksi:"}
+                      ? isId
+                        ? "Dieksekusi menggunakan konfigurasi aktif:"
+                        : "Executed using active configuration:"
+                      : isId
+                        ? "Konfigurasi Settings terdeteksi:"
+                        : "Detected Settings configuration:"}
                   </span>
                   <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] px-3 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 w-full sm:w-auto">
                     <Cpu className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                     <span className="break-all">Model: {aiMeta.model_used}</span>
                     <span className="text-slate-600 hidden sm:inline">|</span>
-                    <span className="break-all">API Key: {aiMeta.api_key_preview}</span>
+                    <span className="break-all">API Key: {displayApiKey}</span>
                   </div>
                 </div>
               )}
 
-              <form onSubmit={handleGenerate} className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 items-end">
+              <form
+                onSubmit={handleGenerate}
+                className="grid grid-cols-1 md:grid-cols-12 gap-3.5 sm:gap-4 items-end"
+              >
                 {/* Topik / Materi */}
                 <div className="md:col-span-5">
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Topik & Materi Soal
+                    {isId ? "Topik & Materi Soal" : "Topic & Question Material"}
                   </label>
                   <input
                     type="text"
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
                     className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
-                    placeholder="Contoh: Dasar-dasar Pemrograman Python"
+                    placeholder={
+                      isId
+                        ? "Contoh: Dasar-dasar Pemrograman Python"
+                        : "Example: Python Programming Basics"
+                    }
                     required
                   />
                 </div>
@@ -247,13 +303,17 @@ export default function QuizGeneratorPage() {
                 {/* Mata Pelajaran */}
                 <div className="md:col-span-3">
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Mata Pelajaran
+                    {isId ? "Mata Pelajaran" : "Subject / Course"}
                   </label>
                   <input
                     type="text"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder="Contoh: Pemrograman Web"
+                    placeholder={
+                      isId
+                        ? "Contoh: Pemrograman Web"
+                        : "Example: Web Programming"
+                    }
                     className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
                     required
                   />
@@ -262,13 +322,17 @@ export default function QuizGeneratorPage() {
                 {/* Kelas / Tingkat */}
                 <div className="md:col-span-2">
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Kelas / Tingkat
+                    {isId ? "Kelas / Tingkat" : "Class / Grade"}
                   </label>
                   <input
                     type="text"
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
-                    placeholder="Contoh: Mahasiswa Semester 5"
+                    placeholder={
+                      isId
+                        ? "Contoh: Mahasiswa Semester 5"
+                        : "Example: Semester 5 Students"
+                    }
                     className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all"
                     required
                   />
@@ -277,7 +341,7 @@ export default function QuizGeneratorPage() {
                 {/* Jumlah Soal (Input Angka) */}
                 <div className="md:col-span-2">
                   <label className="block text-xs font-semibold text-slate-300 mb-1.5">
-                    Jumlah Soal
+                    {isId ? "Jumlah Soal" : "Question Count"}
                   </label>
                   <input
                     type="number"
@@ -285,7 +349,7 @@ export default function QuizGeneratorPage() {
                     max={50}
                     value={count}
                     onChange={(e) => setCount(e.target.value)}
-                    placeholder="Contoh: 5"
+                    placeholder={isId ? "Contoh: 5" : "Example: 5"}
                     className="w-full px-3.5 sm:px-4 py-2.5 text-sm bg-white/[0.04] border border-white/10 rounded-xl text-white placeholder-slate-500 focus:bg-white/[0.08] focus:border-indigo-500/50 focus:ring-2 focus:ring-indigo-500/20 outline-none transition-all [color-scheme:dark]"
                     required
                   />
@@ -301,12 +365,14 @@ export default function QuizGeneratorPage() {
                     {loading ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin shrink-0" />
-                        <span>Generating...</span>
+                        <span>
+                          {isId ? "Generating..." : "Generating quiz..."}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Sparkles className="w-4 h-4 shrink-0" />
-                        <span>Buat Kuis AI</span>
+                        <span>{isId ? "Buat Kuis AI" : "Generate AI Quiz"}</span>
                       </>
                     )}
                   </button>
@@ -321,16 +387,21 @@ export default function QuizGeneratorPage() {
               <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs text-slate-300 font-medium min-w-0">
                 <div className="flex items-center gap-2">
                   <BookOpen className="w-4 h-4 text-indigo-400 shrink-0" />
-                  <span>Format Ekspor Kuis ({questions.length} Soal):</span>
+                  <span>
+                    {isId
+                      ? `Format Ekspor Kuis (${questions.length} Soal):`
+                      : `Quiz Export Formats (${questions.length} Questions):`}
+                  </span>
                 </div>
                 {aiMeta && (
                   <span className="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px] font-mono text-emerald-300 break-all">
-                    ✓ {aiMeta.model_used} ({aiMeta.api_key_preview})
+                    ✓ {aiMeta.model_used} ({displayApiKey})
                   </span>
                 )}
               </div>
               <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 sm:gap-2.5 w-full sm:w-auto shrink-0">
                 <button
+                  type="button"
                   onClick={handleExportDocx}
                   className="justify-center px-3.5 py-2 text-xs font-semibold text-white bg-blue-600/80 hover:bg-blue-600 border border-blue-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md active:scale-95"
                 >
@@ -338,6 +409,7 @@ export default function QuizGeneratorPage() {
                   <span>Word (.docx)</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleExportPdf}
                   className="justify-center px-3.5 py-2 text-xs font-semibold text-white bg-rose-600/80 hover:bg-rose-600 border border-rose-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md active:scale-95"
                 >
@@ -345,6 +417,7 @@ export default function QuizGeneratorPage() {
                   <span>PDF Document</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleExportGoogleForm}
                   disabled={exportingGForm}
                   className="justify-center px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600/80 hover:bg-emerald-600 border border-emerald-500/30 rounded-xl flex items-center gap-2 transition-all shadow-md disabled:opacity-50 active:scale-95"
@@ -363,10 +436,12 @@ export default function QuizGeneratorPage() {
           {/* DAFTAR SOAL KUIS */}
           <div className="space-y-4">
             {loading ? (
-              /* Skeleton Loader */
               <div className="space-y-4">
                 {[1, 2, 3].map((n) => (
-                  <div key={n} className="p-4 sm:p-6 bg-[#12121a]/60 border border-white/10 rounded-2xl animate-pulse space-y-3">
+                  <div
+                    key={n}
+                    className="p-4 sm:p-6 bg-[#12121a]/60 border border-white/10 rounded-2xl animate-pulse space-y-3"
+                  >
                     <div className="h-5 bg-white/10 rounded w-1/3 sm:w-1/4" />
                     <div className="h-4 bg-white/5 rounded w-3/4" />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
@@ -377,7 +452,6 @@ export default function QuizGeneratorPage() {
                 ))}
               </div>
             ) : questions.length > 0 ? (
-              /* Kartu Soal */
               questions.map((q, idx) => (
                 <div
                   key={idx}
@@ -386,11 +460,13 @@ export default function QuizGeneratorPage() {
                   <div className="bg-[#12121a]/80 backdrop-blur-xl p-4 sm:p-6 rounded-[calc(1rem-1px)] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
                       <span className="font-bold text-sm text-indigo-400">
-                        Soal #{q.id || idx + 1}
+                        {isId ? "Soal" : "Question"} #{q.id || idx + 1}
                       </span>
                       <span className="text-xs px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full font-semibold flex items-center gap-1.5 max-w-full">
                         <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
-                        <span className="break-words">Kunci: {q.answer}</span>
+                        <span className="break-words">
+                          {isId ? "Kunci" : "Answer"}: {q.answer}
+                        </span>
                       </span>
                     </div>
 
@@ -410,22 +486,41 @@ export default function QuizGeneratorPage() {
                     </div>
 
                     <div className="pt-2 text-xs text-amber-300/90 bg-amber-500/10 p-3.5 rounded-xl border border-amber-500/20 leading-relaxed break-words">
-                      <span className="font-semibold text-amber-400">Pembahasan:</span>{" "}
+                      <span className="font-semibold text-amber-400">
+                        {isId ? "Pembahasan:" : "Explanation:"}
+                      </span>{" "}
                       {q.explanation}
                     </div>
                   </div>
                 </div>
               ))
             ) : (
-              /* Empty State */
               <div className="p-8 sm:p-16 border-2 border-dashed border-white/10 rounded-2xl bg-white/[0.01] text-center space-y-3">
                 <div className="p-3.5 sm:p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 w-fit mx-auto">
                   <HelpCircle className="w-7 h-7 sm:w-8 sm:h-8" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-slate-300">Belum Ada Kuis yang Dibuat</p>
+                  <p className="text-sm font-semibold text-slate-300">
+                    {isId
+                      ? "Belum Ada Kuis yang Dibuat"
+                      : "No Quiz Generated Yet"}
+                  </p>
                   <p className="text-xs text-slate-500 mt-1">
-                    Isi topik materi dan jumlah soal di atas, lalu tekan <span className="text-indigo-400 font-medium">Buat Kuis AI</span>
+                    {isId ? (
+                      <>
+                        Isi topik materi dan jumlah soal di atas, lalu tekan{" "}
+                        <span className="text-indigo-400 font-medium">
+                          Buat Kuis AI
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        Enter the topic and question count above, then click{" "}
+                        <span className="text-indigo-400 font-medium">
+                          Generate AI Quiz
+                        </span>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>

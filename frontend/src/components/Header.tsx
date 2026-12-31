@@ -18,7 +18,13 @@ export default function Header({ title, titleKey, onOpenMenu }: HeaderProps) {
   const { openDrawer } = useAppShell();
   const { lang, setLang, t } = useLanguage();
 
-  const resolvedTitle = titleKey ? t(titleKey) : title ?? "";
+  const resolvedTitle = titleKey
+    ? t(titleKey)
+    : title === "Dashboard Utama"
+      ? lang === "id"
+        ? "Dashboard Utama"
+        : "Main Dashboard"
+      : title ?? t("dashboard");
 
   const handleMenuClick = () => {
     if (onOpenMenu) onOpenMenu();
