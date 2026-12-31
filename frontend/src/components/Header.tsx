@@ -2,20 +2,23 @@
 
 import { Bell, Menu } from "lucide-react";
 import { useAppShell } from "./AppShell";
-import { useLanguage } from "./LanguageProvider";
+import { useLanguage, type DictKey } from "./LanguageProvider";
 
 const API_BASE_URL = (
   process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
 interface HeaderProps {
-  title: string;
+  title?: string;
+  titleKey?: DictKey;
   onOpenMenu?: () => void;
 }
 
-export default function Header({ title, onOpenMenu }: HeaderProps) {
+export default function Header({ title, titleKey, onOpenMenu }: HeaderProps) {
   const { openDrawer } = useAppShell();
   const { lang, setLang, t } = useLanguage();
+
+  const resolvedTitle = titleKey ? t(titleKey) : title ?? "";
 
   const handleMenuClick = () => {
     if (onOpenMenu) onOpenMenu();
@@ -41,7 +44,7 @@ export default function Header({ title, onOpenMenu }: HeaderProps) {
         </button>
 
         <h2 className="text-base sm:text-xl font-bold text-white tracking-tight truncate">
-          {title}
+          {resolvedTitle}
         </h2>
       </div>
 
@@ -56,6 +59,7 @@ export default function Header({ title, onOpenMenu }: HeaderProps) {
           <button
             type="button"
             onClick={() => setLang("id")}
+            aria-pressed={lang === "id"}
             className={`px-2 py-1.5 rounded-lg transition-all ${
               lang === "id"
                 ? "bg-indigo-600 text-white shadow-sm"
@@ -67,6 +71,7 @@ export default function Header({ title, onOpenMenu }: HeaderProps) {
           <button
             type="button"
             onClick={() => setLang("en")}
+            aria-pressed={lang === "en"}
             className={`px-2 py-1.5 rounded-lg transition-all ${
               lang === "en"
                 ? "bg-indigo-600 text-white shadow-sm"
